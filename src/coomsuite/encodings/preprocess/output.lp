@@ -101,10 +101,8 @@ set(@fmt_join(X,N),X')                        :- cardinality_aux(X,N,_), path_to
 
 % Constants and numbers
 constant(C,DT) :- coom_constant(C,DT).
-integer_constant(C,@convert_int(C)) :- constant(C,"int").
 
 #show constant/2.
-#show integer_constant/2.
 
 % Defaults
 default_aux(X,P,V) :- coom_default(ID,P,V), coom_context(ID,T), type_aux(X,T).

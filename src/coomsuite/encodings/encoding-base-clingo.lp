@@ -1,4 +1,5 @@
 #include "base/defined.lp".
+#include "base/python.lp".
 
 #include "base/structure.lp".
 #include "base/string.lp".

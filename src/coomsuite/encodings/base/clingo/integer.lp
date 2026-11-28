@@ -4,4 +4,4 @@
 { value(X,V) : domain(T,V) } = 1  :- include(X), type(X,T), discrete(T,"int").
 
 % Auxiliary values for numbers.
-value(P,N) :- constant(P,"int"), integer_constant(P,N).
+value(P,@convert_int(P)) :- constant(P,"int").
