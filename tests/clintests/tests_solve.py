@@ -548,10 +548,28 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     "set_invalid_type": {
         "test": StableModels(set(), {'include("root.basket[0]")'}),
     },
-    "set_invalid_value_discrete": {
+    "set_invalid_value_discrete_str": {
         "test": StableModels({'value("root.color[0]","Red")'}),
     },
-    "set_invalid_value_num": {
+    "set_invalid_value_discrete_int": {
+        "test": StableModels({'value("root.size[0]",10)'}),
+    },
+    "set_invalid_value_numeric_int": {
         "test": StableModels({'value("root.size[0]",1)'}, {'value("root.size[0]",2)'}, {'value("root.size[0]",3)'}),
+    },
+    "set_invalid_value_numeric_float": {
+        "test": StableModels(
+            {'value("root.size[0]","1.0")'},
+            {'value("root.size[0]","1.1")'},
+            {'value("root.size[0]","1.2")'},
+            {'value("root.size[0]","1.3")'},
+            {'value("root.size[0]","1.4")'},
+            {'value("root.size[0]","1.5")'},
+            {'value("root.size[0]","1.6")'},
+            {'value("root.size[0]","1.7")'},
+            {'value("root.size[0]","1.8")'},
+            {'value("root.size[0]","1.9")'},
+            {'value("root.size[0]","2.0")'},
+        ),
     },
 }

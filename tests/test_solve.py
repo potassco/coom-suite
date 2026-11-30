@@ -165,5 +165,8 @@ class TestSolver(TestCase):
         self.run_test("set_invalid_variable")
         self.run_test("add_invalid_variable")
         self.run_test("set_invalid_type")
-        self.run_test("set_invalid_value_discrete")
-        self.run_test("set_invalid_value_num")
+        self.run_test("set_invalid_value_discrete_str")
+        self.run_test("set_invalid_value_discrete_int")
+
+        self.run_test("set_invalid_value_numeric_int")
+        # self.run_test("set_invalid_value_numeric_float")

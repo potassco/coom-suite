@@ -46,9 +46,19 @@ class TestUserInputCheck(TestCase):
         #     "add_invalid_type", "Invalid user input.\nVariable root.basket[0] cannot be added: Not a part."
         # )
         self.user_check(
-            "set_invalid_value_discrete",
+            "set_invalid_value_discrete_str",
             'Invalid user input.\nValue "Yellow" is not in domain of variable "root.color[0]".',
         )
         self.user_check(
-            "set_invalid_value_num", 'Invalid user input.\nValue "11" is not in domain of variable "root.size[0]".'
+            "set_invalid_value_discrete_int",
+            'Invalid user input.\nValue "11" is not in domain of variable "root.size[0]".',
         )
+        self.user_check(
+            "set_invalid_value_numeric_int",
+            'Invalid user input.\nValue "11" is not in domain of variable "root.size[0]".',
+        )
+        # TODO:
+        # self.user_check(
+        #     "set_invalid_value_numeric_float",
+        #     'Invalid user input.\nValue "2.1" is not in domain of variable "root.size[0]".',
+        # )
