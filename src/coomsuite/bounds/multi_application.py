@@ -129,7 +129,7 @@ class COOMMultiSolverApp(COOMSolverApp):
         Returns:
             set[str]: the facts resulting from preprocessing
         """
-        return set(preprocess(self._serialized_facts, max_bound=bound, discrete=True, multishot=True))
+        return set(preprocess(self._serialized_facts, max_bound=bound, multishot=True))
 
     def _preprocess_bound(self, bound: int) -> set[str]:
         """

@@ -12,12 +12,14 @@ Args:
     - T: The type of the part
 *%
 
-%*! discrete(T)
+%*! discrete(T,KinDTd)
 
-Declares the part of a discrete attribute.
+Declares a discrete attribute type. Enumeration attributes have discrete domains,
+including attributes whose values are numeric.
 
 Args:
     - T: The type of the attribute
+    - DT: The value type (`"str"`, `"int"`, or `"float"`)
 *%
 
 %*! domain(T,V)
@@ -26,25 +28,35 @@ Declares a domain element of a discrete attribute.
 
 Args:
     - T: The type of the attribute
-    - V: The domain element
+    - V: The domain element (a string, an integer, or a quoted floating-point literal)
 *%
 
-%*! integer(T)
+%*! numeric(T,DT)
 
-Declares the part of an integer attribute.
+Declares a numeric attribute type.
 
 Args:
-    - T: The type of the attribute
+    - T: The type of the numeric attribute
+    - DT: The value type (`"int"` or `"float"`)
 *%
 
 %*! range(T,Min,Max)
 
-Declares the range of an integer attribute.
+Declares the range of a numeric attribute.
 
 Args:
-    - T: The type of the attribute
-    - Min: The minimum value of the range
-    - Max: The maximum value of the range
+    - T: The type of the numeric attribute
+    - Min: The minimum value of the range (`#inf` for unbounded)
+    - Max: The maximum value of the range (`#sup` for unbounded)
+*%
+
+%*! precision(T,P)
+
+Declares the decimal precision of a floating-point numeric attribute.
+
+Args:
+    - T: The type of the numeric feature
+    - P: The number of decimal places
 *%
 
 %%% Configuration variables
@@ -128,21 +140,13 @@ Args:
     - X: The variable (either a part or an attribute) which is a member of the set
 *%
 
-%*! constant(C)
+%*! constant(C,DT)
 
-Auxiliary predicate which defines a constant (string).
-
-Args:
-    - C: The constant as a string
-*%
-
-%*! number(C,N)
-
-Auxiliary predicate which defines a constant number.
+Defines a typed constant used in a formula.
 
 Args:
-    - C: The number as a string
-    - N: The number as an integer
+    - C: The constant's string representation (used as its formula identifier)
+    - DT: The value type (`"str"`, `"int"`, or `"float"`); Boolean constants use `"str"`
 *%
 
 %*! column(C,ID,Col,X)

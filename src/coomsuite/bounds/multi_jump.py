@@ -73,7 +73,7 @@ class COOMMultiSolverAppJump(COOMMultiSolverApp):
         Returns:
             set[str]: the facts resulting from preprocessing (without the bounds of the objects)
         """
-        facts = preprocess(self._serialized_facts, max_bound=bound, discrete=True, multishot=True, object_bounds=True)
+        facts = preprocess(self._serialized_facts, max_bound=bound, multishot=True, object_bounds=True)
 
         remaining_facts = set()
         for fact in facts:

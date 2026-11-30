@@ -42,11 +42,12 @@ Args:
 %*! coom_attribute(T,A,Kind)
 
 Declares an attribute of an enumeration type.
+Each attribute has a discrete domain consisting of the values assigned to its enumeration's options.
 
 Args:
     - T: The enumeration type of the attribute
     - A: The name of the attribute
-    - Kind: The kind of the attribute (`"str"` for string/enumeration, `"num"` for numeric)
+    - Kind: The value type (`"str"` for string/enumeration, `"int"` for integer, or `"float"` for floating-point)
 *%
 
 %*! coom_attribute_value(T,O,A,V)
@@ -57,7 +58,7 @@ Args:
     - T: The enumeration type
     - O: The option of the enumeration
     - A: The name of the attribute
-    - V: The value of the attribute for this option
+    - V: The value of the attribute for this option (a string, an integer, or a quoted floating-point literal)
 *%
 
 %*! coom_range(Ctx,N,Min,Max)
@@ -67,8 +68,19 @@ Declares the range of a numeric feature.
 Args:
     - Ctx: The context of the feature, i.e. the type that contains the feature
     - N: The name of the numeric feature
-    - Min: The minimum value of the range
-    - Max: The maximum value of the range
+    - Min: The minimum value of the range (`#inf` for unbounded)
+    - Max: The maximum value of the range (`#sup` for unbounded)
+*%
+
+%*! coom_precision(Ctx,N,P)
+
+Declares the decimal precision of a numeric feature. Its presence identifies the feature as floating-point;
+without it, the feature is treated as an integer.
+
+Args:
+    - Ctx: The context of the feature, i.e. the type that contains the feature
+    - N: The name of the numeric feature
+    - P: The number of decimal places
 *%
 
 %*! coom_context(C,Ctx)
@@ -130,21 +142,13 @@ Args:
     - N: The feature name at this step
 *%
 
-%*! coom_constant(C)
+%*! coom_constant(C,Kind)
 
-Declares a string constant.
-
-Args:
-    - C: The constant
-*%
-
-%*! coom_number(C,N)
-
-Declares a numeric literal.
+Declares a typed constant used in a formula.
 
 Args:
-    - C: The string representation of the number (used in formulas)
-    - N: The integer value
+    - C: The constant's string representation (used as its formula identifier)
+    - Kind: The value type (`"str"`, `"int"`, or `"float"`); Boolean constants use `"str"`
 *%
 
 %*! coom_combinations(C,Col,P)

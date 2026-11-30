@@ -65,12 +65,12 @@ Args:
 
 States that the path expression `P` evaluated relative to `X` resolves to `Y`.
 Projection of `path_to` (arity 4) for complete paths of objects.
-Special rules for paths of functions, constants, numbers and cardinalities.
+Special rules for paths of functions, typed constants and cardinalities.
 
 Args:
     - X: The starting internal object identifier
     - P: The path identifier
-    - Y: The resolved target (dotpath string, formula id, constant, or number)
+    - Y: The resolved target (dotpath string, formula id, or constant identifier)
 *%
 
 %%% instantiate-formulas.lp

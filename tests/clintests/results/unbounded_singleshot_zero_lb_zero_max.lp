@@ -16,10 +16,12 @@ domain("Size","medium").
 domain("Size","large").
 numeric("product.totalVolume","int").
 numeric("product.requestedVolume","int").
-numeric("Size.volume","int").
+discrete("Size.volume","int").
+domain("Size.volume",12).
+domain("Size.volume",16).
+domain("Size.volume",20).
 range("product.totalVolume",0,200).
 range("product.requestedVolume",0,200).
-range("Size.volume",12,20).
 type("root","product").
 type("root.totalVolume[0]","product.totalVolume").
 type("root.requestedVolume[0]","product.requestedVolume").
@@ -65,6 +67,4 @@ part("Bag").
 constant("Blue","str").
 constant("Green","str").
 constant("5","int").
-integer_constant("5",5).
 constant("2","int").
-integer_constant("2",2).
