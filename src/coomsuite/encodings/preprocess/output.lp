@@ -12,14 +12,14 @@ numeric(@fmt_join(Ctx,N),"int")   :- coom_feature(Ctx,N,"num",_,_), not coom_pre
 numeric(@fmt_join(Ctx,N),"float") :- coom_feature(Ctx,N,"num",_,_),     coom_precision(Ctx,N,_). % Floats
 
 range(@fmt_join(Ctx,N),Min,Max) :- coom_feature(Ctx,N,"num",_,_), coom_range(Ctx,N,Min,Max).
-precision(@fmt_join(Ctx,N),P)   :- coom_feature(Ctx,N,"num",_,_), coom_precision(Ctx,N,P). % For floats
+float_precision(@fmt_join(Ctx,N),P)   :- coom_feature(Ctx,N,"num",_,_), coom_precision(Ctx,N,P). % For floats
 
 #show discrete/2.
 #show domain/2.
 
 #show numeric/2.
 #show range/3.
-#show precision/2.
+#show float_precision/2.
 
 % Instances (of structures, enumerations and attributes in COOM)
 type("root","product") :- coom_structure("product").

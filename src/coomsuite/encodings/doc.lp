@@ -50,7 +50,7 @@ Args:
     - Max: The maximum value of the range (`#sup` for unbounded)
 *%
 
-%*! precision(T,P)
+%*! float_precision(T,P)
 
 Declares the decimal precision of a floating-point numeric attribute.
 

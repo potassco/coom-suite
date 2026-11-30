@@ -169,4 +169,4 @@ class TestSolver(TestCase):
         self.run_test("set_invalid_value_discrete_int")
 
         self.run_test("set_invalid_value_numeric_int")
-        # self.run_test("set_invalid_value_numeric_float")
+        # self.run_test("set_invalid_value_numeric_float", solver=["clingo"])
