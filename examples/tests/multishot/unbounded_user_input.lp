@@ -14,7 +14,7 @@ coom_binary("sum(bags.weight)>=12","sum(bags.weight)",">=","12").
 coom_function("product","sum(bags.weight)","sum","bags.weight").
 coom_path("bags.weight",0,"bags").
 coom_path("bags.weight",1,"weight").
-coom_number("12",12).
+coom_constant("12","int").
 
 coom_user_include("root.bags[1]").
 coom_user_value("root.bags[3].weight[0]",5).

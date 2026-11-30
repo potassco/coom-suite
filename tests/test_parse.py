@@ -258,6 +258,30 @@ class TestCOOMModelParser(TestCase):
         )
 
         self.assertEqual(
+            parse_coom("behavior {require hasBasket = true}"),
+            [
+                "behavior(0).",
+                'context(0,"product").',
+                'require(0,"hasBasket=True").',
+                'binary("hasBasket=True","hasBasket","=","True").',
+                'path("hasBasket",0,"hasBasket").',
+                'constant("True","str").',
+            ],
+        )
+
+        self.assertEqual(
+            parse_coom("behavior {require hasBasket = false}"),
+            [
+                "behavior(0).",
+                'context(0,"product").',
+                'require(0,"hasBasket=False").',
+                'binary("hasBasket=False","hasBasket","=","False").',
+                'path("hasBasket",0,"hasBasket").',
+                'constant("False","str").',
+            ],
+        )
+
+        self.assertEqual(
             parse_coom("behavior {default color = red}"),
             [
                 "behavior(0).",
@@ -372,7 +396,7 @@ class TestCOOMModelParser(TestCase):
                 'path("b",0,"b").',
                 'default(0,"c","2.2").',
                 'path("c",0,"c").',
-                'float("2.2").',
+                'constant("2.2","float").',
             ],
         )
 

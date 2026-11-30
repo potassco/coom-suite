@@ -23,11 +23,11 @@ coom_context(1,"product").
 coom_require(1,"total>=9").
 coom_binary("total>=9","total",">=","9").
 coom_path("total",0,"total").
-coom_number("9",9).
+coom_constant("9","int").
 
 coom_behavior(2).
 coom_context(2,"Bag").
 coom_require(2,"weight=3").
 coom_binary("weight=3","weight","=","3").
 coom_path("weight",0,"weight").
-coom_number("3",3).
+coom_constant("3","int").

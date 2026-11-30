@@ -6,7 +6,6 @@
 #include "multi/new-function.lp".
 #include "multi/new-allow.lp".
 #include "multi/new-constant.lp".
-#include "multi/new-number.lp".
 #include "multi/new-optimize.lp".
 #include "multi/new-default.lp".
 

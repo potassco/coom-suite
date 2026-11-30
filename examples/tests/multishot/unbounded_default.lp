@@ -7,7 +7,7 @@ coom_structure("Bag").
 coom_feature("Bag","color","Color",1,1).
 
 coom_enumeration("Color").
-coom_attribute("Color","w","num").
+coom_attribute("Color","w","int").
 coom_option("Color", "Green").
 coom_attribute_value("Color","Green","w",1).
 coom_option("Color", "Red").
@@ -21,10 +21,10 @@ coom_function("product","sum(bags.color.w)","sum","bags.color.w").
 coom_path("bags.color.w",0,"bags").
 coom_path("bags.color.w",1,"color").
 coom_path("bags.color.w",2,"w").
-coom_number("6",6).
+coom_constant("6","int").
 
 coom_behavior(1).
 coom_context(1,"Bag").
 coom_default(1,"color","Green").
 coom_path("color",0,"color").
-coom_constant("Green").
+coom_constant("Green","str").

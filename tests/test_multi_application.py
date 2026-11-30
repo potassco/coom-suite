@@ -80,7 +80,7 @@ class TestMultiApplication(TestCase):
 
         for fact, part in [
             ('allow(7,(1,0),"S").', ("new_allow", (parse_term("7"), parse_term("(1,0)"), parse_term('"S"')))),
-            ('number("5",5).', ("new_number", (parse_term('"5"'), parse_term("5")))),
+            ('constant("5","int").', ("new_constant", (parse_term('"5"'), parse_term('"int"')))),
             (
                 'default("root.bags[1].color[0]","Red").',
                 ("new_default", (parse_term('"root.bags[1].color[0]"'), parse_term('"Red"'))),
@@ -570,7 +570,7 @@ class TestMultiApplication(TestCase):
                 new_facts = app._preprocess_bound(2)
 
         # the bounds of the objects are only computed when grounding in jumps
-        self.assertEqual(mock_preprocess.call_args, call([], max_bound=2, discrete=True, multishot=True))
+        self.assertEqual(mock_preprocess.call_args, call([], max_bound=2, multishot=True))
         self.assertEqual(mock_update.call_args, call(incremental))
         # only the facts that were not processed before are returned
         self.assertEqual(new_facts, {'domain("Color","Red").'})
@@ -787,9 +787,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
                 groups = app._preprocess_up_to(2, 1)
 
         # preprocessing is done once, for the target bound
-        self.assertEqual(
-            mock_preprocess.call_args, call([], max_bound=2, discrete=True, multishot=True, object_bounds=True)
-        )
+        self.assertEqual(mock_preprocess.call_args, call([], max_bound=2, multishot=True, object_bounds=True))
         self.assertEqual(mock_update.call_args, call(incremental))
         # object bounds are collected separately and are not part of any group
         self.assertEqual(app._object_bounds, {"root": 0, "root.bags[0]": 1, "root.bags[1]": 2})

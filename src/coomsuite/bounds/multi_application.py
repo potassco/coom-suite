@@ -6,6 +6,7 @@ from collections.abc import Iterator, Sequence
 from typing import Any
 
 from clingo import Control
+from clingo.script import enable_python
 from clingo.symbol import Function, Number, Symbol, parse_term
 
 from coomsuite.application import COOMSolverApp
@@ -303,7 +304,6 @@ class COOMMultiSolverApp(COOMSolverApp):
             "binary",
             "function",
             "allow",
-            "number",
             "constant",
             "minimize",
             "maximize",
@@ -535,6 +535,7 @@ class COOMMultiSolverApp(COOMSolverApp):
             control (Control): the clingo control object
             files (Sequence[str]): files to load into the control
         """  # noqa: D401
+        enable_python()
         control.load(get_encoding("encoding-base-clingo-multi.lp"))
         control.load(get_encoding("show-clingo.lp"))
 
