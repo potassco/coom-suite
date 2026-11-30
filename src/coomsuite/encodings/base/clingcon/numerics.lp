@@ -21,7 +21,9 @@
 &sum{ -XR } = F :- binary(F,XL,"-",XR), defined(XR), not defined(XL).
 
 % Only linear constraints are supported
-&sum{ XL*XR } = F :- binary(F,XL,"*",XR), #false : not constant(XR,"int"), not constant(XL,"int").
+&sum{ XL*NR } = F :- binary(F,XL,"*",XR), constant(XR,"int"), NR = @convert_int(XR).
+&sum{ NL*XR } = F :- binary(F,XL,"*",XR), constant(XL,"int"), NL = @convert_int(XL).
+
 % TODO: Add more arithmetics (division and power)
 
 % Unary formulas

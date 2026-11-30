@@ -1,4 +1,4 @@
-discrete("Color").
+discrete("Color","str").
 domain("Color","Red").
 domain("Color","White").
 domain("Color","Black").
@@ -9,5 +9,5 @@ parent("root.color[0]","root").
 constraint(("root.color",1),"lowerbound").
 set("root.color","root.color[0]").
 part("product").
-constant("White").
+constant("White","str").
 default("root.color[0]","White").

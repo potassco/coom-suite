@@ -9,5 +9,4 @@
                      Max = #max { V: domain(T,V) }.
 
 % Auxiliary values for numbers.
-convert_to_int(P,@convert_int(P)) :- constant(P,"int").
-&sum{N} = P :- convert_to_int(P,N).
+&sum{N} = P :- constant(P,"int"), N = @convert_int(P).
