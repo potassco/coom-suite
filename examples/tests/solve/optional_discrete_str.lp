@@ -1,9 +1,8 @@
 type("root","product").
 type("root.a[0]","A").
-integer("A").
-range("A",1,2).
+discrete("A","str").
+domain("A","A1").
+domain("A","A2").
 index("root.a[0]",0).
 parent("root.a[0]","root").
-constraint(("root.a",1),"lowerbound").
-set("root.a","root.a[0]").
 part("product").

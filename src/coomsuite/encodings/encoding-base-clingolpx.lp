@@ -1,7 +1,8 @@
 #include "base/defined.lp".
+#include "base/python.lp".
 
 #include "base/structure.lp".
-#include "base/discrete.lp".
+#include "base/string.lp".
 #include "base/clingolpx/integer.lp".
 
 #include "base/clingo/boolean.lp".
@@ -16,4 +17,4 @@
 
 #include "base/clingolpx/user.lp".
 
-% #include "doc.lp".
+#include "doc.lp".

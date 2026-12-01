@@ -42,16 +42,20 @@ class TestSolver(TestCase):
         """
         Test attribute generation.
         """
-        self.run_test("simple_discrete")
-        self.run_test("optional_discrete")
-        self.run_test("multiple_discrete")
+        self.run_test("simple_discrete_str")
+        self.run_test("optional_discrete_str")
+        self.run_test("multiple_discrete_str")
 
-        self.run_test("simple_integer")
-        self.run_test("optional_integer")
-        self.run_test("multiple_integer")
-        self.run_test("unbounded_integer", solver=["flingo", "clingcon"])
-        self.run_test("unbounded_integer_below", solver=["flingo", "clingcon"])
-        self.run_test("unbounded_integer_above", solver=["flingo", "clingcon"])
+        self.run_test("simple_discrete_int")
+        self.run_test("optional_discrete_str")
+        self.run_test("multiple_discrete_str")
+
+        self.run_test("simple_numeric_int")
+        self.run_test("optional_numeric_int")
+        self.run_test("multiple_numeric_int")
+        self.run_test("unbounded_numeric_int", solver=["flingo", "clingcon"])
+        self.run_test("unbounded_numeric_int_below", solver=["flingo", "clingcon"])
+        self.run_test("unbounded_numeric_int_above", solver=["flingo", "clingcon"])
 
     def test_boolean_constraints(self) -> None:
         """
@@ -161,5 +165,8 @@ class TestSolver(TestCase):
         self.run_test("set_invalid_variable")
         self.run_test("add_invalid_variable")
         self.run_test("set_invalid_type")
-        self.run_test("set_invalid_value_discrete")
-        self.run_test("set_invalid_value_num")
+        self.run_test("set_invalid_value_discrete_str")
+        self.run_test("set_invalid_value_discrete_int")
+
+        self.run_test("set_invalid_value_numeric_int")
+        # self.run_test("set_invalid_value_numeric_float", solver=["clingo"])

@@ -1,4 +1,4 @@
-discrete("Color").
+discrete("Color","str").
 domain("Color","Red").
 domain("Color","White").
 domain("Color","Black").
@@ -15,6 +15,6 @@ set("root.bike","root.bike[0]").
 set("root.bike[0].color","root.bike[0].color[0]").
 part("product").
 part("Bike").
-constant("White").
+constant("White","str").
 default("root.bike[0].color[0]","White").
 explanation(0,"By default the bike is white").

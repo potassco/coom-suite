@@ -65,12 +65,12 @@ Args:
 
 States that the path expression `P` evaluated relative to `X` resolves to `Y`.
 Projection of `path_to` (arity 4) for complete paths of objects.
-Special rules for paths of functions, constants, numbers and cardinalities.
+Special rules for paths of functions, typed constants and cardinalities.
 
 Args:
     - X: The starting internal object identifier
     - P: The path identifier
-    - Y: The resolved target (dotpath string, formula id, constant, or number)
+    - Y: The resolved target (dotpath string, formula id, or constant identifier)
 *%
 
 %%% instantiate-formulas.lp
@@ -301,6 +301,8 @@ Args:
 %*! conditional_requirement(C,G,G')
 
 Represents an instantiated conditional constraint.
+Derived from conditional `require` statements, conditional `imply` statements
+(with requirement `X'=G`, see `imply/4`) and local constraints over optional objects.
 
 Args:
     - C: The constraint identifier
@@ -319,13 +321,15 @@ Args:
     - F: The formula whose value is assigned
 *%
 
-%*! imply(C,X',G)
+%*! imply(C,X,X',G)
 
-Represents an instantiated imply statement.
+Represents an imply statement instantiated relative to object `X`.
+If the statement has conditions, it is turned into a `conditional_requirement`.
 
 Args:
     - C: The constraint identifier
-    - X': The path expression of the implied variable
+    - X: The internal object identifier
+    - X': The resolved target of the implied variable (dotpath string)
     - G: The ground formula or aggregate identifier for the implied value
 *%
 

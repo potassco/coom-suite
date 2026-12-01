@@ -54,6 +54,9 @@ def fmt_aggregate(f,c,p):
 @lru_cache(maxsize=None)
 def fmt_implication(a,b):
     return String(f'{fmt_unary(a,_NOT).string}||{b.string}')
+@lru_cache(maxsize=None)
+def constant(c):
+    return String(f'_constant_{c.string}')
 
 @lru_cache(maxsize=None)
 def parse_dotpath(x):
