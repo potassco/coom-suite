@@ -52,6 +52,7 @@ class TestPreprocess(TestCase):
         self.run_test("conditional_require_undef")
         self.run_test("conditional_require")
         self.run_test("multiple_conditions")
+        self.run_test("condition_path")
 
         self.run_test("require_multiple_instances")
         self.run_test("require_with_optional_part")
@@ -65,6 +66,7 @@ class TestPreprocess(TestCase):
         """
         self.run_test("imply")
         self.run_test("conditional_imply")
+        self.run_test("imply_terms")
 
     def test_combinations_table(self) -> None:
         """
@@ -100,6 +102,7 @@ class TestPreprocess(TestCase):
         Test defaults in COOM.
         """
         self.run_test("simple_default")
+        self.run_test("default_terms")
 
     def test_optimization(self) -> None:
         """

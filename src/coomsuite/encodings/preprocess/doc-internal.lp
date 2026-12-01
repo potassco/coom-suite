@@ -41,8 +41,8 @@ Args:
 %*! path_start(X,P)
 
 Identifies objects relative to which a path expression can be evaluated.
-Derived from all possible occurrences of a path: formulas, combinations table columns,
-imply and optimization statements.
+Derived from all possible occurrences of a path: terms of formulas (see `term_context`), combinations table columns,
+the left-hand sides of imply and default statements, and optimization statements.
 
 Args:
     - X: The internal object identifier
@@ -83,11 +83,31 @@ Args:
     - F: The formula identifier
 *%
 
+%*! top_formula(C,F)
+
+Declares a formula at the top level of a behavior.
+Derived from `coom_require`, `coom_condition` and the right-hand sides of `coom_imply` and `coom_default`.
+A top-level formula can be any term: a binary, unary, function, path, number or constant.
+
+Args:
+    - C: The constraint identifier
+    - F: The formula identifier
+*%
+
+%*! term_context(F,Ctx)
+
+Defines the context type of a term (a formula, path, number or constant).
+Derived from the top-level formulas (`top_formula`) and propagated to the operands of binaries and unaries.
+
+Args:
+    - F: The term identifier
+    - Ctx: The context type (i.e. the type of object this term is evaluated against)
+*%
+
 %*! formula_context(F,Ctx)
 
 Defines the context type of a formula.
-Derived from the top level constraint options (`coom_require`, `coom_condition`, `coom_imply`)
-and propagated through the formula tree.
+Restriction of `term_context` to formula nodes (binaries and unaries).
 
 Args:
     - F: The formula identifier
@@ -330,7 +350,7 @@ Args:
     - C: The constraint identifier
     - X: The internal object identifier
     - X': The resolved target of the implied variable (dotpath string)
-    - G: The ground formula or aggregate identifier for the implied value
+    - G: The ground term of the implied value
 *%
 
 %*! attribute_constraint(C)
@@ -404,14 +424,14 @@ Args:
     - G: The ground formula of the requirement
 *%
 
-%*! default_aux(X,P,V)
+%*! default_aux(X,P,F)
 
 Auxiliary predicate instantiating a default statement relative to every object `X` of its context type.
 
 Args:
     - X: The internal object identifier
     - P: The path of the variable that gets assigned a default
-    - V: The default value
+    - F: The formula of the default value
 *%
 
 %*! minimize_aux(X,P,V)

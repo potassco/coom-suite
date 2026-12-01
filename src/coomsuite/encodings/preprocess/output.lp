@@ -42,11 +42,11 @@ parent(PX,PP)           :- obj_path(X,PX), type_aux(X,_), X=(_,(P,_)), obj_path(
 %%% Constraints
 % Formulas
 % Constraints at root and without conditions can be instantiated "as is"
-constraint((C,G),"boolean") :- coom_require(C,F), ground_formula((),F,G), not coom_condition(C,_,_).
+constraint((C,G),"boolean") :- coom_require(C,F), path_to((),F,G), not coom_condition(C,_,_).
 
 % Local constraints without conditions get converted into conditional requirement
 % to add an "definedness" condition on their context variable
-local_constraint(C,PX,G) :- coom_require(C,F), ground_formula(X,F,G), not coom_condition(C,_,_), X != (), obj_path(X,PX).
+local_constraint(C,PX,G) :- coom_require(C,F), path_to(X,F,G), not coom_condition(C,_,_), X != (), obj_path(X,PX).
 function(@fmt_unary(X,"count"),"count",X)    :- local_constraint(C,X,G).
 set(X,X)                                     :- local_constraint(_,X,_).
 binary(@fmt_binary(Fun,"=","1"),Fun,"=","1") :- local_constraint(_,X,_), function(Fun,"count",X).
@@ -111,9 +111,9 @@ number(C,N) :- coom_number(C,N).
 #show constant/1.
 #show number/2.
 
-% Defaults
-default_aux(X,P,V) :- coom_default(ID,P,V), coom_context(ID,T), type_aux(X,T).
-default(X',V)      :- default_aux(X,P,V), path_to(X,P,X').
+% Defaults (the default value can be any term, e.g., a number, constant, path or arithmetic formula)
+default_aux(X,P,F) :- coom_default(ID,P,F), coom_context(ID,T), type_aux(X,T).
+default(X',G)      :- default_aux(X,P,F), path_to(X,P,X'), path_to(X,F,G).
 
 #show default/2.
 
