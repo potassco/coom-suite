@@ -19,8 +19,8 @@
 &sum{ -XR } = F :- binary(F,XL,"-",XR), defined(XR), not defined(XL).
 
 % Only linear constraints are supported
-&sum{ XL*XR } = F :- binary(F,XL,"*",XR), constant(XR,("int";"float")).
-% &sum{ NL*XR } = F :- binary(F,XL,"*",XR), constant(XL,("int";"float")).
+&sum{ XL*NR } = F :- binary(F,XL,"*",XR), constant(XR,DT), NR = @convert_constant(XR,DT), DT = ("int";"float").
+&sum{ NL*XR } = F :- binary(F,XL,"*",XR), constant(XL,DT), NL = @convert_constant(XL,DT), DT = ("int";"float").
 
 % TODO: Add more arithmetics (division and power)
 

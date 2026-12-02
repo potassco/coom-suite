@@ -1,6 +1,6 @@
-- [ ] Implement float for clingo
-- [ ] Add user check support for float values
-- [ ] Add float support for `user.lp` of clingo-lpx
+- [ ] Implement float for clingo?
+- [x] Add user check support for float values
+- [x] Add float support for `user.lp` of clingo-lpx
 - [ ] Fix solve tests for clingo-lpx
   - [ ] Numeric ranges can only be subset checked
   - [ ] Test that optimization tests really work

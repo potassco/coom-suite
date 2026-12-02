@@ -39,6 +39,7 @@ def _get_valuation(model: Model, solver: str) -> list[Symbol]:
             try:
                 value = Number(int(value.string))
             except ValueError:
+                # TODO: Check required precision?
                 numerator, denominator = value.string.split("/")
                 value = String(str(float(numerator) / float(denominator)))
             # with contextlib.suppress(ValueError):
