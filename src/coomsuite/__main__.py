@@ -6,7 +6,7 @@ import sys
 from os.path import basename, join, splitext
 from tempfile import TemporaryDirectory
 
-from . import convert_coom, solve, write_facts
+from . import check_solution, convert_coom, solve, write_facts
 from .bounds.solver import BoundSolver
 from .preprocess import preprocess
 from .utils.logging import configure_logging, get_logger
@@ -38,6 +38,19 @@ def main() -> None:
             print(serialized_facts)
         else:
             write_facts(serialized_facts, join(args.output, splitext(basename(args.input))[0] + "-coom.lp"))
+    elif args.command == "check":
+        with TemporaryDirectory() as temp_dir:
+            temp_file = join(temp_dir, "serialized-facts.lp")
+            log.info("Saving serialized facts to %s", temp_file)
+            write_facts(serialized_facts, temp_file)
+
+            processed_facts = preprocess(
+                [temp_file],
+                max_bound=args.max_bound,
+                discrete=True,
+            )
+            result = check_solution("".join(processed_facts), args.solution)
+            print(result)
 
     elif args.command == "solve":
         log.info("Solving COOM file %s", args.input)

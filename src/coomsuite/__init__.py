@@ -5,11 +5,12 @@ The coomsuite project.
 from tempfile import NamedTemporaryFile
 
 from antlr4 import FileStream
+from clingo import Control, SolveResult
 from clingo.application import clingo_main
 
 from .application import COOMSolverApp
 from .preprocess import check_user_input, preprocess
-from .utils import run_antlr4_visitor
+from .utils import coom2asp, get_encoding, run_antlr4_visitor
 from .utils.logging import get_logger
 
 log = get_logger("main")
@@ -58,6 +59,28 @@ def convert_coom(coom_model: str, coom_user: str | None = None) -> tuple[str, bo
         )
 
     return asp_instance, unbounded, optimize
+
+
+def check_solution(model_facts: str, solution_file: str) -> SolveResult:
+    """
+    Check a solution to a COOM model specified in the COOM or ASP output format.
+    """
+    ctl = Control(message_limit=0)
+    ctl.add(model_facts)
+
+    if solution_file.endswith(".coom"):
+        with open(solution_file, mode="r") as f:
+            solution_facts = f.readlines()
+        solution_facts = " ".join([f"{coom2asp(f)}." for f in solution_facts])
+        ctl.add(solution_facts)
+    elif solution_file.endswith(".lp"):
+        ctl.load(solution_file)
+
+    encoding = "solution-check.lp"
+    ctl.load(get_encoding(encoding))
+
+    ctl.ground()
+    return ctl.solve()
 
 
 def solve(
