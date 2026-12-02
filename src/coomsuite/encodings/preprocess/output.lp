@@ -100,8 +100,8 @@ set(@fmt_join(X,N),X')                        :- cardinality_aux(X,N,_), path_to
 #show part/1.
 
 % Constants and numbers
-constant(          C, DT) :- coom_constant(C,DT), DT = "str".
-constant(@constant(C),DT) :- coom_constant(C,DT), DT = ("int";"float").
+constant(           C, DT) :- coom_constant(C,DT), DT = "str".
+constant(@num_const(C),DT) :- coom_constant(C,DT), DT = ("int";"float").
 
 #show constant/2.
 

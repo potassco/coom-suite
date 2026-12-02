@@ -39,8 +39,10 @@ path_to(X,P,PX) :-
     obj_path(X',PX).
 
 % Auxiliary paths for constants and numbers
-path_to(X,P,P) :- coom_binary(F,_,_,P), coom_constant(P,_), formula_context(F,T), type_aux(X,T).
-path_to(X,P,P) :- coom_binary(F,P,_,_), coom_constant(P,_), formula_context(F,T), type_aux(X,T).
+path_to(X,P,P)             :- coom_binary(F,_,_,P), coom_constant(P,"str"), formula_context(F,T), type_aux(X,T).
+path_to(X,P,P)             :- coom_binary(F,P,_,_), coom_constant(P,"str"), formula_context(F,T), type_aux(X,T).
+path_to(X,P,@num_const(P)) :- coom_binary(F,_,_,P), coom_constant(P,("int";"float")), formula_context(F,T), type_aux(X,T).
+path_to(X,P,@num_const(P)) :- coom_binary(F,P,_,_), coom_constant(P,("int";"float")), formula_context(F,T), type_aux(X,T).
 
 % Auxiliary paths for formulas and functions
 path_to(X,F,G)                     :- ground_formula(X,F,G).

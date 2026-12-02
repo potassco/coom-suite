@@ -7,9 +7,7 @@
 &sum{V} = X :- _discrete_lpx_var(X,V).
 
 &sum{0} = X :- not include(X), type(X,T), numeric(T,("int";"float")).
-&sum{0} = X :- not include(X), type(X,T), discrete(T,"int").
+&sum{0} = X :- not include(X), type(X,T), discrete(T,("int";"float")).
 
 % Auxiliary values for numbers.
-&sum{N} = P :- constant(P,"int").
-
-#show _discrete_lpx_var/2.
+&sum{N} = C :- constant(C,DT), DT = ("int";"float"), N = @convert_constant(C,DT).

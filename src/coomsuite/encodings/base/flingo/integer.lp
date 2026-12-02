@@ -9,4 +9,4 @@
                      Max = #max { V: domain(T,V) }.
 
 % Auxiliary values for numbers.
-&sum{N} = P :- constant(P,"int"), N = @convert_int(P).
+&sum{N} = C :- constant(C,"int"), N = @convert_constant(C,"int").

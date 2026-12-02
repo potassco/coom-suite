@@ -36,7 +36,6 @@ def _get_valuation(model: Model, solver: str) -> list[Symbol]:
             and model.contains(Function("include", [String(assignment.arguments[0].string)]))
         ]
     elif solver == "clingolpx":
-        print(model.symbols(theory=True))
         return [
             Function("value", assignment.arguments)
             for assignment in model.symbols(theory=True)

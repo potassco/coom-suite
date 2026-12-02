@@ -9,8 +9,8 @@
 &sum{ XL; -XR } = F :- binary(F,XL,"-",XR).
 
 % Only linear constraints are supported
-&sum{ XL*NR } = F :- binary(F,XL,"*",XR), constant(XR,"int"), NR = @convert_int(XR).
-&sum{ NL*XR } = F :- binary(F,XL,"*",XR), constant(XL,"int"), NL = @convert_int(XL).
+&sum{ XL*NR } = F :- binary(F,XL,"*",XR), constant(XR,"int"), NR = @convert_constant(XR,"int").
+&sum{ NL*XR } = F :- binary(F,XL,"*",XR), constant(XL,"int"), NL = @convert_constant(XL,"int").
 % TODO: Add more arithmetics (division and power)
 
 % Unary formulas
