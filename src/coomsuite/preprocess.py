@@ -50,6 +50,7 @@ def check_user_input(facts: list[str]) -> None:
     Check if the user input is valid and returns a clingo.SolveResult.
     """
     ctl = Control(message_limit=0)
+    enable_python()
     ctl.load(get_encoding("user-check.lp"))
     ctl.add("".join(facts))
     ctl.ground()

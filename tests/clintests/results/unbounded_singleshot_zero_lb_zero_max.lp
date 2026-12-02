@@ -39,8 +39,8 @@ constraint(("root.color",1),"lowerbound").
 constraint((1,"root.totalVolume[0]>=root.requestedVolume[0]"),"boolean").
 constraint((2,"root.color[0]=Blue"),"boolean").
 constraint((0,"root.totalVolume[0]=sum(root.bags.size.volume)"),"boolean").
-constraint((4,"5<count(root.bags.pockets)"),"boolean").
-binary("5<count(root.bags.pockets)","5","<","count(root.bags.pockets)").
+constraint((4,"_constant_5<count(root.bags.pockets)"),"boolean").
+binary("_constant_5<count(root.bags.pockets)","_constant_5","<","count(root.bags.pockets)").
 binary("root.totalVolume[0]=sum(root.bags.size.volume)","root.totalVolume[0]","=","sum(root.bags.size.volume)").
 binary("root.color[0]=Blue","root.color[0]","=","Blue").
 binary("root.totalVolume[0]>=root.requestedVolume[0]","root.totalVolume[0]",">=","root.requestedVolume[0]").
@@ -66,5 +66,5 @@ part("product").
 part("Bag").
 constant("Blue","str").
 constant("Green","str").
-constant("5","int").
-constant("2","int").
+constant("_constant_5","int").
+constant("_constant_2","int").

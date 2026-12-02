@@ -10,7 +10,5 @@
 &sum{0} = X :- not include(X), type(X,T), numeric(T,"int").
 &sum{0} = X :- not include(X), type(X,T), discrete(T,"int").
 
-
-
 % Auxiliary values for numbers.
 &sum{N} = C :- constant(C,"int"), N = @convert_constant(C,"int").

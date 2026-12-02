@@ -1,0 +1,11 @@
+type("root","product").
+type("root.a[0]","A").
+numeric("A","float").
+range("A",1,2).
+precision("A",1).
+index("root.a[0]",0).
+parent("root.a[0]","root").
+constraint(("root.a",1),"lowerbound").
+set("root.a","root.a[0]").
+part("product").
+user_value("root.a[0]","1.3").

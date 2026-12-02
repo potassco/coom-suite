@@ -11,4 +11,12 @@ def convert_constant(value,number_type):
 
 def convert_float(value,factor):
     return String(str(value.number / factor.number))
+
+def check_float_range(value,min,max):
+    value_float = float(value.string)
+    min_int = int(min.number)
+    max_int = int(max.number)
+    if min_int <= value_float <= max_int:
+        return String("True")
+    return String("False")
 #end.

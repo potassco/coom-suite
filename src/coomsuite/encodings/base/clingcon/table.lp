@@ -5,7 +5,7 @@ defined(C,ID)   :- column(C,ID,_,_), not undefined(C,ID).
 % A row of a table is not satisfied if any of its entries is not satisfied.
 % Note that a table entry can contain multiple values.
 hit(C,ID,(Col,Row)) :- allow(Idx,(Col,Row),V), column(C,ID,Col,X), C=(Idx,_), value(X,V).
-hit(C,ID,(Col,Row)) :- allow(Idx,(Col,Row),V), column(C,ID,Col,X), C=(Idx,_), type(X,T), _theory_int(X), &sum{X} = V.
+hit(C,ID,(Col,Row)) :- allow(Idx,(Col,Row),V), column(C,ID,Col,X), C=(Idx,_), type(X,T), _clingcon_var(X), &sum{X} = V.
 
 not_hit(C,ID,Row)   :- allow(Idx,(Col,Row),_), column(C,ID,Col,_), C=(Idx,_), not hit(C,ID,(Col,Row)).
 

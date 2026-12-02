@@ -44,9 +44,9 @@ constraint((C,G),"boolean") :- coom_require(C,F), ground_formula((),F,G), not co
 local_constraint(C,PX,G) :- coom_require(C,F), ground_formula(X,F,G), not coom_condition(C,_,_), X != (), obj_path(X,PX).
 function(@fmt_unary(X,"count"),"count",X)    :- local_constraint(C,X,G).
 set(X,X)                                     :- local_constraint(_,X,_).
-binary(@fmt_binary(Fun,"=","1"),Fun,"=","1") :- local_constraint(_,X,_), function(Fun,"count",X).
-constant("1","int")                          :- local_constraint(_,_,_).
-conditional_requirement(C,Con,G)             :- local_constraint(C,X,G), function(Fun,"count",X), binary(Con,Fun,"=","1").
+binary(@fmt_binary(Fun,"=","_constant_1"),Fun,"=","_constant_1") :- local_constraint(_,X,_), function(Fun,"count",X).
+constant("_constant_1","int")                          :- local_constraint(_,_,_).
+conditional_requirement(C,Con,G)             :- local_constraint(C,X,G), function(Fun,"count",X), binary(Con,Fun,"=","_constant_1").
 
 
 % Conditional requirements get converted into a disjuction

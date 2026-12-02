@@ -57,8 +57,7 @@ class TestUserInputCheck(TestCase):
             "set_invalid_value_numeric_int",
             'Invalid user input.\nValue "11" is not in domain of variable "root.size[0]".',
         )
-        # TODO:
-        # self.user_check(
-        #     "set_invalid_value_numeric_float",
-        #     'Invalid user input.\nValue "2.1" is not in domain of variable "root.size[0]".',
-        # )
+        self.user_check(
+            "set_invalid_value_numeric_float",
+            'Invalid user input.\nValue "2.1" is not in domain of variable "root.size[0]".',
+        )

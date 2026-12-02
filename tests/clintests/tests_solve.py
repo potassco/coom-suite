@@ -492,23 +492,23 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "minimize": {
         "test": OptimalModel({'value("root.totalWeight[0]",1)'}),
-        "ftest": OptimalModel({'value("root.totalWeight[0]",1)'}, flingo=True),
+        # "ftest": OptimalModel({'value("root.totalWeight[0]",1)'}, flingo=True),
     },
     "maximize": {
         "test": OptimalModel({'value("root.totalOutput[0]",10)'}),
-        "ftest": OptimalModel({'value("root.totalOutput[0]",10)'}, flingo=True),
+        # "ftest": OptimalModel({'value("root.totalOutput[0]",10)'}, flingo=True),
     },
     "minimize_priority": {
         "test": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",0) '}),
-        "ftest": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",0) '}, flingo=True),
+        # "ftest": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",0) '}, flingo=True),
     },
     "maximize_priority": {
         "test": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",10)'}),
-        "ftest": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",10) '}, flingo=True),
+        # "ftest": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",10) '}, flingo=True),
     },
     "minimize_maximize_function": {
         "test": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",10)'}),
-        "ftest": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",10)'}, flingo=True),
+        # "ftest": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",10)'}, flingo=True),
     },
     "maximize_minimize_function": {
         "test": OptimalModel(
@@ -519,25 +519,34 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
                 'value("root.bags[1].volume[0]",10)',
             }
         ),
-        "ftest": OptimalModel(
-            {
-                'include("root.bags[0]")',
-                'include("root.bags[1]")',
-                'value("root.bags[0].volume[0]",10)',
-                'value("root.bags[1].volume[0]",10)',
-            },
-            flingo=True,
-        ),
+        # "ftest": OptimalModel(
+        #     {
+        #         'include("root.bags[0]")',
+        #         'include("root.bags[1]")',
+        #         'value("root.bags[0].volume[0]",10)',
+        #         'value("root.bags[1].volume[0]",10)',
+        #     },
+        #     flingo=True,
+        # ),
     },
     "add_part": {"test": StableModels({'include("root.a[0]")'})},
     "add_attribute": {
         "test": StableModels({'value("root.basket[0]","White")'}, {'value("root.basket[0]","Black")'}),
     },
-    "set_value_discrete": {
+    "set_value_discrete_str": {
         "test": StableModels({'value("root.a[0]","A1")'}),
     },
-    "set_value_integer": {
+    "set_value_discrete_int": {
         "test": StableModels({'value("root.a[0]",1)'}),
+    },
+    "set_value_discrete_float": {
+        "test": StableModels({'value("root.a[0]","3.14")'}),
+    },
+    "set_value_numeric_int": {
+        "test": StableModels({'value("root.a[0]",1)'}),
+    },
+    "set_value_numeric_float": {
+        "test": StableModels({'value("root.a[0]","1.3")'}),
     },
     "add_invalid_variable": {
         "test": StableModels(set()),

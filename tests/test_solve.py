@@ -20,7 +20,7 @@ class TestSolver(TestCase):
         Run a clintest test with the clingo encoding.
         """
         if solver is None:
-            solver = ["clingo", "flingo", "clingcon"]
+            solver = ["clingo", "flingo", "clingcon", "clingolpx"]
         ctl_args = ["0"]
         if extra_ctl_args:
             ctl_args += extra_ctl_args
@@ -47,15 +47,15 @@ class TestSolver(TestCase):
         self.run_test("multiple_discrete_str")
 
         self.run_test("simple_discrete_int")
-        self.run_test("optional_discrete_str")
-        self.run_test("multiple_discrete_str")
+        self.run_test("optional_discrete_int")
+        self.run_test("multiple_discrete_int")
 
         self.run_test("simple_numeric_int")
         self.run_test("optional_numeric_int")
         self.run_test("multiple_numeric_int")
-        self.run_test("unbounded_numeric_int", solver=["flingo", "clingcon"])
-        self.run_test("unbounded_numeric_int_below", solver=["flingo", "clingcon"])
-        self.run_test("unbounded_numeric_int_above", solver=["flingo", "clingcon"])
+        self.run_test("unbounded_numeric_int", solver=["flingo", "clingcon", "clingolpx"])
+        self.run_test("unbounded_numeric_int_below", solver=["flingo", "clingcon", "clingolpx"])
+        self.run_test("unbounded_numeric_int_above", solver=["flingo", "clingcon", "clingolpx"])
 
     def test_boolean_constraints(self) -> None:
         """
@@ -142,6 +142,10 @@ class TestSolver(TestCase):
         self.run_test("simple_default_user")
         self.run_test("simple_default_include")
 
+        self.run_test("simple_default_discrete_int")
+        self.run_test("simple_default_numeric_int")
+        self.run_test("simple_default_numeric_float", solver=["clingo", "clingolpx"])
+
     def test_optimization(self) -> None:
         """
         Test solving optimization statements.
@@ -159,8 +163,11 @@ class TestSolver(TestCase):
         """
         self.run_test("add_part")
         self.run_test("add_attribute")
-        self.run_test("set_value_discrete")
-        self.run_test("set_value_integer")
+        self.run_test("set_value_discrete_str")
+        self.run_test("set_value_discrete_int")
+        self.run_test("set_value_discrete_float", solver=["clingolpx"])
+        self.run_test("set_value_numeric_int")
+        self.run_test("set_value_numeric_float", solver=["clingolpx"])
 
         self.run_test("set_invalid_variable")
         self.run_test("add_invalid_variable")
@@ -169,4 +176,4 @@ class TestSolver(TestCase):
         self.run_test("set_invalid_value_discrete_int")
 
         self.run_test("set_invalid_value_numeric_int")
-        # self.run_test("set_invalid_value_numeric_float", solver=["clingo"])
+        self.run_test("set_invalid_value_numeric_float", solver=["clingolpx"])

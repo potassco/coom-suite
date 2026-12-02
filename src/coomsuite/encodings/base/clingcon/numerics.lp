@@ -1,12 +1,10 @@
 % Evaluate functions in clingcon (aggregates)
-&sum{ count(X) } = 1 :- type(X,T),     include(X).
-&sum{ count(X) } = 0 :- type(X,T), not include(X).
+&sum{ count(X) } = 1 :- function(F,"count",P), set(P,X),     include(X).
+&sum{ count(X) } = 0 :- function(F,"count",P), set(P,X), not include(X).
 
 &sum{ count(X) : set(P,X) } = F :- function(F,"count",P).
 &sum{       X  : set(P,X) } = F :- function(F,"sum",  P).
 
-% &sum{ 1,X : set(P,X), include(X) } = F :- function(F,"count",P).
-% &sum{   X : set(P,X), include(X) } = F :- function(F,"sum",  P).
 % &min{   X : set(P,X), include(X) } = F :- function(F,"min",  P).
 % &max{   X : set(P,X), include(X) } = F :- function(F,"max",  P).
 
@@ -27,6 +25,6 @@
 % TODO: Add more arithmetics (division and power)
 
 % Unary formulas
-&sum{  X } = F :- unary(F,"()",X), _theory_int(X). % Definedness check because there exist parenthesis around Boolean formulas as well
+&sum{  X } = F :- unary(F,"()",X), _clingcon_var(X). % Definedness check because there exist parenthesis around Boolean formulas as well
 &sum{  X } = F :- unary(F,"+", X).
 &sum{ -X } = F :- unary(F,"-", X).

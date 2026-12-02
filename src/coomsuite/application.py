@@ -11,7 +11,7 @@ from clingo import Control, Model, Symbol
 from clingo.application import Application, ApplicationOptions, Flag
 from clingo.ast import Location, Position, ProgramBuilder, Rule, parse_files
 from clingo.script import enable_python
-from clingo.symbol import Function, String, SymbolType
+from clingo.symbol import Function, Number, String, SymbolType
 from clingolpx import ClingoLPXTheory
 from flingo.__main__ import CSP, DEF, MAX_INT, MIN_INT, Statistic
 from flingo.__main__ import AppConfig as FlingoConfig
@@ -26,6 +26,25 @@ log = get_logger("main")
 
 
 def _get_valuation(model: Model, solver: str) -> list[Symbol]:
+    """
+    Create value/2 predicates of hybrid solvers for model output.
+    """
+
+    def _convert_lpx_int(args: list[Symbol]) -> list[Symbol]:
+        """
+        Convert clingo-lpx assignments to integers if possible.
+        """
+        variable, value = args
+        if value.type is SymbolType.String:
+            try:
+                value = Number(int(value.string))
+            except ValueError:
+                numerator, denominator = value.string.split("/")
+                value = String(str(float(numerator) / float(denominator)))
+            # with contextlib.suppress(ValueError):
+            #     value = Number(int(value.string))
+        return [variable, value]
+
     if solver in ["flingo", "clingcon"]:
         return [
             Function("value", assignment.arguments)
@@ -37,7 +56,7 @@ def _get_valuation(model: Model, solver: str) -> list[Symbol]:
         ]
     elif solver == "clingolpx":
         return [
-            Function("value", assignment.arguments)
+            Function("value", _convert_lpx_int(assignment.arguments))
             for assignment in model.symbols(theory=True)
             if assignment.name == "__lpx"
             and len(assignment.arguments) == 2
@@ -135,7 +154,6 @@ class COOMSolverApp(Application):
                 # this slows down solving considerably but makes tests for clingo and flingo uniform
                 # better way?
                 model.extend(_get_valuation(model, self._options["solver"]))
-
         # log.debug("------- Full model -----") # disabled because makes solving much slower
         # log.debug("\n".join([str(s) for s in model.symbols(atoms=True, shown=True, theory=True)]))
 
