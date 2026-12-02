@@ -13,7 +13,8 @@ log = get_logger("main")
 
 
 def preprocess(
-    files: list[str],
+    input_files: list[str] | None = None,
+    serialized_facts: str | None = None,
     max_bound: int = 0,
     discrete: bool = False,
     multishot: bool = False,
@@ -25,10 +26,13 @@ def preprocess(
     With object_bounds the bound at which every object becomes available is computed as well
     (only needed for multishot solving with jump grounding).
     """
-    input_files = files
+    # input_files = files
     ctl = Control(["-c", f"max_bound={max_bound}"], message_limit=0)
-    for f in input_files:
-        ctl.load(f)
+    if input_files is not None:
+        for f in input_files:
+            ctl.load(f)
+    if serialized_facts is not None:
+        ctl.add(serialized_facts)
 
     enable_python()
     if object_bounds:

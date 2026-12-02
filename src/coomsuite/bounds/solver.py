@@ -21,14 +21,14 @@ class BoundSolver:
     Module for solving problems with open bounds/cardinalities.
     """
 
-    facts: list[str]
+    facts: str
     solver: str
     clingo_args: list[str]
     output_format: str
 
     def __init__(
         self,
-        facts: list[str],
+        facts: str,
         solver: str,
         clingo_args: list[str],
         output_format: str,

@@ -84,7 +84,7 @@ def check_solution(model_facts: str, solution_file: str) -> SolveResult:
 
 
 def solve(
-    serialized_facts: list[str],
+    serialized_facts: str,
     solver: str,
     max_bound: int,
     clingo_args: list[str],
@@ -95,12 +95,13 @@ def solve(
     """
     # Preprocess serialized ASP facts
     processed_facts = preprocess(
-        serialized_facts,
+        serialized_facts=serialized_facts,
         max_bound=max_bound,
         discrete=solver == "clingo",
     )
     check_user_input(processed_facts)
 
+    # TODO: compare with adding via backend or other methods
     with NamedTemporaryFile(mode="w", delete=False) as tmp:
         tmp_name = tmp.name
         tmp.write("".join(processed_facts))

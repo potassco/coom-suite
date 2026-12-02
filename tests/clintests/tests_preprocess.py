@@ -1,5 +1,5 @@
 """
-Contains a dictionary with all clintest tests for preprocessing and the corresponding files (usually corresponds to "testname.lp")or programs they should be run with.
+Contains a dictionary with all clintest tests for preprocessing and the corresponding files (usually corresponds to "testname.lp")or factss they should be run with.
 
 The key of the dictionary corresponds to the name of the test.
 All tests run with clingo.
@@ -12,10 +12,10 @@ from .. import get_model_from_file
 from . import TEST_EMPTY, StableModels, Supersets
 
 TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
-    "empty": {"test": TEST_EMPTY, "program": ""},
+    "empty": {"test": TEST_EMPTY, "facts": ""},
     "empty_product": {
         "test": StableModels({'part("product")', 'type("root","product")'}),
-        "program": 'coom_structure("product").',
+        "facts": 'coom_structure("product").',
     },
     "structure_mandatory": {
         "test": StableModels(
@@ -30,7 +30,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'type("root.wheel[0]","Wheel")',
             }
         ),
-        "program": """
+        "facts": """
             coom_structure("product").
             coom_feature("product","wheel","Wheel",1,1).
             coom_structure("Wheel").""",
@@ -48,7 +48,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'type("root.wheel[0]","Wheel")',
             }
         ),
-        "program": """
+        "facts": """
             coom_structure("product").
             coom_feature("product","wheel","Wheel",0,1).
             coom_structure("Wheel").""",
@@ -72,7 +72,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'type("root.carrier[0].bag[0]","Bag")',
             }
         ),
-        "program": """
+        "facts": """
             coom_structure("product").
             coom_feature("product","carrier","Carrier",1,1).
             coom_structure("Carrier").
@@ -102,7 +102,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'type("root.carrier[0].bag[1]","Bag")',
             }
         ),
-        "program": """
+        "facts": """
             coom_structure("product").
             coom_feature("product","carrier","Carrier",0,1).
             coom_structure("Carrier").
@@ -125,7 +125,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'type("root.color[0]","Color")',
             }
         ),
-        "program": """
+        "facts": """
             coom_structure("product").
             coom_feature("product","color","Color",1,1).
             coom_enumeration("Color").
@@ -148,7 +148,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'type("root.boolean[0]","Bool")',
             }
         ),
-        "program": """
+        "facts": """
             coom_structure("product").
             coom_feature("product","boolean","Bool",1,1).""",
     },
@@ -178,7 +178,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'column(("Wheel","root.wheel[0]"),0,0,"root.wheel[0]")',
             }
         ),
-        "program": """
+        "facts": """
             coom_structure("product").
             coom_feature("product","wheel","Wheel",1,1).
             coom_enumeration("Wheel").
@@ -188,7 +188,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
     },
     "require_undef": {
         "test": StableModels({'constant("Silver")', 'part("product")', 'type("root","product")'}),
-        "program": """
+        "facts": """
             coom_structure("product").
 
             coom_behavior(("product",0)).
@@ -1099,7 +1099,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'range("product.size",1,3)',
             }
         ),
-        "program": """
+        "facts": """
             coom_structure("product").
             coom_feature("product","size","num",1,1).
             coom_range("product","size",1,3).""",
@@ -1491,15 +1491,15 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
     },
     "set_constant": {
         "test": StableModels({'user_value("root.color[0]","Yellow")'}),
-        "program": 'coom_user_value("root.color[0]","Yellow").',
+        "facts": 'coom_user_value("root.color[0]","Yellow").',
     },
     "set_number": {
         "test": StableModels({'user_value("root.size[0]",5)'}),
-        "program": 'coom_user_value("root.size[0]",5).',
+        "facts": 'coom_user_value("root.size[0]",5).',
     },
     "add": {
         "test": StableModels({'user_include("root.bag[0]")'}),
-        "program": 'coom_user_include("root.bag[0]").',
+        "facts": 'coom_user_include("root.bag[0]").',
     },
     "unbounded_singleshot_zero_lb_zero_max": {
         "test": StableModels(get_model_from_file("unbounded_singleshot_zero_lb_zero_max.lp")),

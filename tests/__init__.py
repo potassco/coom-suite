@@ -37,11 +37,11 @@ def unpack_test(test_name: str, tests: dict[str, Any], flingo: bool = False) -> 
         flingo (bool): Whether to use flingo for the test
     """
     test_dict = tests[test_name]
-    program = test_dict.get("program", None)
-    files = test_dict.get("files", [f"{test_name}.lp"]) if program is None else None
+    facts = test_dict.get("facts", None)
+    files = test_dict.get("files", [f"{test_name}.lp"]) if facts is None else None
     test = test_dict.get("ftest", test_dict["test"]) if flingo else test_dict["test"]
     test_with_name = Record(Context(test, str_=lambda test: f"{test_name} \n\n {test!s}"))
-    return test_with_name, program, files
+    return test_with_name, facts, files
 
 
 def get_model_from_file(model_file: str) -> set[Symbol | str]:
@@ -64,7 +64,7 @@ def get_model_from_file(model_file: str) -> set[Symbol | str]:
 def run_test(
     test: Test,
     files: list[str] | None = None,
-    program: str | None = None,
+    facts: str | None = None,
     ctl_args: list[str] | None = None,
     **kwargs: Any,  # noqa: ANN401
 ) -> None:
@@ -74,7 +74,7 @@ def run_test(
     Args:
         test (clintest.test.Test): The clintest test
         files (Optional[List[str]], optional): Test input filename saved in examples/tests
-        program (Optional[str], optional): A clingo program. Defaults to ""
+        facts (Optional[str], optional): clingo facts as string. Defaults to ""
         ctl_args (Optional[List[str]], optional): List of arguments for clingo.Control. Defaults to [].
         **kwargs: Additional solver options.
     """
@@ -87,11 +87,6 @@ def run_test(
     file_paths = (
         [join("examples", "tests", "solve" if not is_preprocess else "preprocess", f) for f in files] if files else []
     )
-    if program:
-        with tempfile.NamedTemporaryFile(mode="w", delete=False) as tmp:
-            tmp_name = tmp.name
-            tmp.write(program)
-        file_paths.append(tmp_name)
     ctl_args = [] if ctl_args is None else ctl_args
 
     if is_preprocess:
@@ -101,7 +96,8 @@ def run_test(
         solver = Clingo(
             program="".join(
                 preprocess(
-                    file_paths,
+                    input_files=file_paths,
+                    serialized_facts=facts,
                     discrete=False,
                     max_bound=max_bound,
                     multishot=multishot,
@@ -110,6 +106,11 @@ def run_test(
             )
         )
     else:
+        if facts:
+            with tempfile.NamedTemporaryFile(mode="w", delete=False) as tmp:
+                tmp_name = tmp.name
+                tmp.write(facts)
+            file_paths.append(tmp_name)
         coom_app = COOMSolverApp(options=options, istest=True)
         solver = AppSolver(application=coom_app, files=file_paths, arguments=ctl_args)
 
