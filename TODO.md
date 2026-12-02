@@ -10,5 +10,12 @@
   unpacking tests
 - [ ] Fix last preprocessing tests with Copilot
 - [ ] Add more float tests
+  - [ ] Binary formulas
+  - [ ] Arithmetics
+  - [ ] Aggregates
+  - [ ] Table constraints
 - [ ] How to represent clingo-lpx rationals, as floats? How to do conversion in
   Python efficiently?
+- [ ] Constants: Better to use python inside encoding or to preprocess their
+  corresponding numbers?
+- [ ] Implement `min` and `max` for clingcon and clingo-lpx

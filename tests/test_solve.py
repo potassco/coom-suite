@@ -50,12 +50,25 @@ class TestSolver(TestCase):
         self.run_test("optional_discrete_int")
         self.run_test("multiple_discrete_int")
 
+        self.run_test("simple_discrete_float", solver=["clingolpx"])
+        self.run_test("optional_discrete_float", solver=["clingolpx"])
+        self.run_test("multiple_discrete_float", solver=["clingolpx"])
+
         self.run_test("simple_numeric_int")
         self.run_test("optional_numeric_int")
         self.run_test("multiple_numeric_int")
+
+        self.run_test("simple_numeric_float", solver=["clingolpx"])
+        self.run_test("optional_numeric_float", solver=["clingolpx"])
+        self.run_test("multiple_numeric_float", solver=["clingolpx"])
+
         self.run_test("unbounded_numeric_int", solver=["flingo", "clingcon", "clingolpx"])
         self.run_test("unbounded_numeric_int_below", solver=["flingo", "clingcon", "clingolpx"])
         self.run_test("unbounded_numeric_int_above", solver=["flingo", "clingcon", "clingolpx"])
+
+        self.run_test("unbounded_numeric_float", solver=["clingolpx"])
+        self.run_test("unbounded_numeric_float_below", solver=["clingolpx"])
+        self.run_test("unbounded_numeric_float_above", solver=["clingolpx"])
 
     def test_boolean_constraints(self) -> None:
         """
@@ -131,8 +144,8 @@ class TestSolver(TestCase):
         """
         self.run_test("count")
         self.run_test("sum")
-        self.run_test("min", solver=["clingo", "flingo"])
-        self.run_test("max", solver=["clingo", "flingo"])
+        self.run_test("min")
+        self.run_test("max")
 
     def test_defaults(self) -> None:
         """
@@ -144,7 +157,7 @@ class TestSolver(TestCase):
 
         self.run_test("simple_default_discrete_int")
         self.run_test("simple_default_numeric_int")
-        self.run_test("simple_default_numeric_float", solver=["clingo", "clingolpx"])
+        self.run_test("simple_default_numeric_float", solver=["clingolpx"])
 
     def test_optimization(self) -> None:
         """

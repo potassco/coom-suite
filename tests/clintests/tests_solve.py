@@ -60,6 +60,20 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
             {'value("root.a[0]",2)', 'value("root.a[1]",2)'},
         ),
     },
+    "simple_discrete_float": {
+        "test": StableModels({'value("root.a[0]","1.4")'}, {'value("root.a[0]","2.5")'}),
+    },
+    "optional_discrete_float": {
+        "test": StableModels(set(), {'value("root.a[0]","1.4")'}, {'value("root.a[0]","2.5")'}),
+    },
+    "multiple_discrete_float": {
+        "test": StableModels(
+            {'value("root.a[0]","1.4")', 'value("root.a[1]","1.4")'},
+            {'value("root.a[0]","1.4")', 'value("root.a[1]","2.5")'},
+            {'value("root.a[0]","2.5")', 'value("root.a[1]","1.4")'},
+            {'value("root.a[0]","2.5")', 'value("root.a[1]","2.5")'},
+        ),
+    },
     "simple_numeric_int": {
         "test": StableModels({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
     },
