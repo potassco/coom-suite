@@ -1,5 +1,5 @@
 """
-Contains a dictionary with all clintest tests for preprocessing and the corresponding files (usually corresponds to "testname.lp")or factss they should be run with.
+Contains a dictionary with all clintest tests for preprocessing and the corresponding file (usually corresponds to "testname.lp")or factss they should be run with.
 
 The key of the dictionary corresponds to the name of the test.
 All tests run with clingo.
@@ -996,7 +996,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'type("root.wheel[1].size[0]","Size")',
             }
         ),
-        "files": ["combination_multi_valued_path.lp"],
+        "file": "combination_multi_valued_path.lp",
     },
     "combination_optional_column": {
         "test": StableModels(
@@ -1041,7 +1041,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'type("root.size[0]","Size")',
             }
         ),
-        "files": ["combination_optional_column.lp"],
+        "file": "combination_optional_column.lp",
     },
     "combination_shared_path_contexts": {
         "test": StableModels(
@@ -1083,7 +1083,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'type("root.wheel[0].size[0]","Size")',
             }
         ),
-        "files": ["combination_shared_path_contexts.lp"],
+        "file": "combination_shared_path_contexts.lp",
     },
     "simple_numeric_feature": {
         "test": StableModels(
@@ -1503,43 +1503,43 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
     },
     "unbounded_singleshot_zero_lb_zero_max": {
         "test": StableModels(get_model_from_file("unbounded_singleshot_zero_lb_zero_max.lp")),
-        "files": ["unbounded_zero_lb.lp"],
+        "file": "unbounded_zero_lb.lp",
     },
     "unbounded_singleshot_zero_lb_one_max": {
         "test": StableModels(get_model_from_file("unbounded_singleshot_zero_lb_one_max.lp")),
-        "files": ["unbounded_zero_lb.lp"],
+        "file": "unbounded_zero_lb.lp",
     },
     "unbounded_singleshot_two_lb_zero_max": {
         "test": StableModels(get_model_from_file("unbounded_singleshot_two_lb_zero_max.lp")),
-        "files": ["unbounded_two_lb.lp"],
+        "file": "unbounded_two_lb.lp",
     },
     "unbounded_singleshot_two_lb_one_max": {
         "test": StableModels(get_model_from_file("unbounded_singleshot_two_lb_one_max.lp")),
-        "files": ["unbounded_two_lb.lp"],
+        "file": "unbounded_two_lb.lp",
     },
     "unbounded_singleshot_optimize": {
         "test": StableModels(get_model_from_file("unbounded_singleshot_optimize.lp")),
-        "files": ["unbounded_optimize.lp"],
+        "file": "unbounded_optimize.lp",
     },
     "unbounded_multishot_zero_lb_zero_max_superset": {
         "test": Supersets(get_model_from_file("unbounded_singleshot_zero_lb_zero_max.lp")),
-        "files": ["unbounded_zero_lb.lp"],
+        "file": "unbounded_zero_lb.lp",
     },
     "unbounded_multishot_zero_lb_one_max_superset": {
         "test": Supersets(get_model_from_file("unbounded_singleshot_zero_lb_one_max.lp")),
-        "files": ["unbounded_zero_lb.lp"],
+        "file": "unbounded_zero_lb.lp",
     },
     "unbounded_multishot_two_lb_zero_max_superset": {
         "test": Supersets(get_model_from_file("unbounded_singleshot_two_lb_zero_max.lp")),
-        "files": ["unbounded_two_lb.lp"],
+        "file": "unbounded_two_lb.lp",
     },
     "unbounded_multishot_two_lb_one_max_superset": {
         "test": Supersets(get_model_from_file("unbounded_singleshot_two_lb_one_max.lp")),
-        "files": ["unbounded_two_lb.lp"],
+        "file": "unbounded_two_lb.lp",
     },
     "unbounded_multishot_optimize_superset": {
         "test": Supersets(get_model_from_file("unbounded_singleshot_optimize.lp")),
-        "files": ["unbounded_optimize.lp"],
+        "file": "unbounded_optimize.lp",
     },
     "unbounded_multishot_optimize": {
         "test": StableModels(
@@ -1551,7 +1551,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'obj_bound("root",0)',
             }
         ),
-        "files": ["unbounded_optimize.lp"],
+        "file": "unbounded_optimize.lp",
     },
     "unbounded_multishot_zero_lb_zero_max": {
         "test": StableModels(
@@ -1571,7 +1571,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'obj_bound("root.totalVolume[0]",0)',
             }
         ),
-        "files": ["unbounded_zero_lb.lp"],
+        "file": "unbounded_zero_lb.lp",
     },
     "unbounded_multishot_two_lb_zero_max": {
         "test": StableModels(
@@ -1617,7 +1617,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'obj_bound("root.totalVolume[0]",0)',
             }
         ),
-        "files": ["unbounded_two_lb.lp"],
+        "file": "unbounded_two_lb.lp",
     },
     "unbounded_multishot_zero_lb_one_max": {
         "test": StableModels(
@@ -1651,7 +1651,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'obj_bound("root.totalVolume[0]",0)',
             }
         ),
-        "files": ["unbounded_zero_lb.lp"],
+        "file": "unbounded_zero_lb.lp",
     },
     "unbounded_multishot_two_lb_one_max": {
         "test": StableModels(
@@ -1713,6 +1713,6 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'obj_bound("root.totalVolume[0]",0)',
             }
         ),
-        "files": ["unbounded_two_lb.lp"],
+        "file": "unbounded_two_lb.lp",
     },
 }

@@ -2,7 +2,6 @@
 Basic functions to run tests.
 """
 
-import tempfile
 from collections.abc import Callable, Sequence
 from copy import deepcopy
 from os.path import join
@@ -15,7 +14,7 @@ from clintest.test import Context, Record, Test
 
 from coomsuite.application import COOMSolverApp
 from coomsuite.preprocess import preprocess
-from coomsuite.utils import run_antlr4_visitor
+from coomsuite.utils import get_symbols, run_antlr4_visitor
 
 
 def parse_coom(coom_input: str, grammar: str = "model") -> list[str]:
@@ -38,10 +37,10 @@ def unpack_test(test_name: str, tests: dict[str, Any], flingo: bool = False) -> 
     """
     test_dict = tests[test_name]
     facts = test_dict.get("facts", None)
-    files = test_dict.get("files", [f"{test_name}.lp"]) if facts is None else None
+    file = test_dict.get("file", f"{test_name}.lp") if facts is None else None
     test = test_dict.get("ftest", test_dict["test"]) if flingo else test_dict["test"]
     test_with_name = Record(Context(test, str_=lambda test: f"{test_name} \n\n {test!s}"))
-    return test_with_name, facts, files
+    return test_with_name, facts, file
 
 
 def get_model_from_file(model_file: str) -> set[Symbol | str]:
@@ -63,8 +62,8 @@ def get_model_from_file(model_file: str) -> set[Symbol | str]:
 
 def run_test(
     test: Test,
-    files: list[str] | None = None,
     facts: str | None = None,
+    file: str | None = None,
     ctl_args: list[str] | None = None,
     **kwargs: Any,  # noqa: ANN401
 ) -> None:
@@ -73,7 +72,7 @@ def run_test(
 
     Args:
         test (clintest.test.Test): The clintest test
-        files (Optional[List[str]], optional): Test input filename saved in examples/tests
+        file (Optional[str], optional): Test input filename saved in examples/tests
         facts (Optional[str], optional): clingo facts as string. Defaults to ""
         ctl_args (Optional[List[str]], optional): List of arguments for clingo.Control. Defaults to [].
         **kwargs: Additional solver options.
@@ -84,35 +83,26 @@ def run_test(
         "solver": solver,
         "output_format": kwargs.get("output_format", "asp"),
     }
-    file_paths = (
-        [join("examples", "tests", "solve" if not is_preprocess else "preprocess", f) for f in files] if files else []
-    )
+    file_path = join("examples", "tests", "solve" if not is_preprocess else "preprocess", file) if file else None
     ctl_args = [] if ctl_args is None else ctl_args
 
     if is_preprocess:
         multishot = kwargs.get("multishot", False)
         object_bounds = kwargs.get("object_bounds", False)
         max_bound = kwargs.get("max_bound", 99)
-        solver = Clingo(
-            program="".join(
-                preprocess(
-                    input_files=file_paths,
-                    serialized_facts=facts,
-                    discrete=False,
-                    max_bound=max_bound,
-                    multishot=multishot,
-                    object_bounds=object_bounds,
-                )
-            )
+        processed_facts = preprocess(
+            serialized_facts=facts,
+            input_file=file_path,
+            discrete=False,
+            max_bound=max_bound,
+            multishot=multishot,
+            object_bounds=object_bounds,
         )
+        solver = Clingo(program="".join([f"{f!s}." for f in processed_facts]))
     else:
-        if facts:
-            with tempfile.NamedTemporaryFile(mode="w", delete=False) as tmp:
-                tmp_name = tmp.name
-                tmp.write(facts)
-            file_paths.append(tmp_name)
-        coom_app = COOMSolverApp(options=options, istest=True)
-        solver = AppSolver(application=coom_app, files=file_paths, arguments=ctl_args)
+        symbol_facts = get_symbols(facts) if facts else []
+        coom_app = COOMSolverApp(facts=symbol_facts, options=options, istest=True)
+        solver = AppSolver(application=coom_app, files=[file_path] if file_path else [], arguments=ctl_args)
 
     test_copy = deepcopy(test)
     solver.solve(test_copy)

@@ -6,6 +6,7 @@ from os.path import join
 from unittest import TestCase
 
 from coomsuite.preprocess import check_user_input
+from coomsuite.utils import get_symbols
 from coomsuite.utils.logging import get_logger
 
 from .clintests.tests_solve import TESTS_SOLVE
@@ -23,13 +24,13 @@ class TestUserInputCheck(TestCase):
         Run a test checking the user input for validity.
         """
         test_dict = TESTS_SOLVE[test]
-        program = test_dict.get("program", None)
-        if not program:
-            program = []
-            with open(join("examples", "tests", "solve", f"{test}.lp"), encoding="utf-8") as f:
-                program.extend(f.readlines())
+        facts = test_dict.get("facts", None)
+
+        file_path = join("examples", "tests", "solve", f"{test}.lp") if not facts else None
+        symbol_facts = get_symbols(facts, file_path)
+
         with self.assertLogs(log, level="WARNING") as ctx:
-            check_user_input(program)
+            check_user_input(symbol_facts)
         self.assertEqual(ctx.output, [f"WARNING:main:{expected_msg}"])
 
     def test_user_input_check(self) -> None:

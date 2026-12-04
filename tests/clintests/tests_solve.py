@@ -1,5 +1,5 @@
 """
-Contains the clintest solving cases and their corresponding input files or facts.
+Contains the clintest solving cases and their corresponding input file or facts.
 
 The key of the dictionary corresponds to the name of the test.
 

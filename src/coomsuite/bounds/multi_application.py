@@ -6,11 +6,11 @@ from collections.abc import Iterator, Sequence
 from typing import Any
 
 from clingo import Control
-from clingo.symbol import Function, Number, Symbol, parse_term
+from clingo.symbol import Function, Number, Symbol
 
 from coomsuite.application import COOMSolverApp
 from coomsuite.preprocess import preprocess
-from coomsuite.utils import get_encoding
+from coomsuite.utils import add_facts_backend, get_encoding
 
 from . import get_bound_iter, next_bound_converge
 
@@ -46,18 +46,18 @@ def print_prog_parts(parts: list[ProgPart], name_filter: list[str] | None = None
         print(part_str)
 
 
-def _get_fact_name_and_args(fact: str) -> ProgPart:
-    """
-    Convert a fact given as a string to its name and arguments.
+# def _get_fact_name_and_args(fact: Symbol) -> ProgPart:
+#     """
+#     Convert a fact given as a string to its name and arguments.
 
-    Args:
-        fact (str): The fact in string representation (with trailing '.')
+#     Args:
+#         fact (Symbol): The fact in string representation (with trailing '.')
 
-    Returns:
-        ProgPart: A tuple of the name of the fact and the tuple of its arguments
-    """
-    x = parse_term(fact[:-1])
-    return (x.name, tuple(x.arguments))
+#     Returns:
+#         ProgPart: A tuple of the name of the fact and the tuple of its arguments
+#     """
+#     x = parse_term(fact[:-1])
+#     return (x.name, tuple(x.arguments))
 
 
 class COOMMultiSolverApp(COOMSolverApp):
@@ -78,7 +78,7 @@ class COOMMultiSolverApp(COOMSolverApp):
         istest: bool = False,
     ) -> None:
         """Initialize the multi-shot application."""
-        super().__init__(log_level, options, istest)
+        super().__init__(log_level, facts=None, options=options, istest=istest)
 
         if self._options["solver"] == "flingo":
             raise ValueError("multishot solving is currently not supported for the flingo solver")
@@ -99,9 +99,9 @@ class COOMMultiSolverApp(COOMSolverApp):
         self._fixed_active_bound: int = -1
         """The highest bound for which the active external was fixed to true"""
 
-        self._new_processed_facts: set[str] = set()
+        self._new_processed_facts: set[Symbol] = set()
         """Processed facts added by current preprocessing step"""
-        self._processed_facts: set[str] = set()
+        self._processed_facts: set[Symbol] = set()
         """Processed facts from all previous preprocessing steps"""
 
         self._incremental_parts: set[ProgPart] = set()
@@ -119,7 +119,7 @@ class COOMMultiSolverApp(COOMSolverApp):
         while self.current_max_bound == self._prev_bound:
             self.current_max_bound = next(self._bound_iter)
 
-    def _run_preprocess(self, bound: int) -> set[str]:
+    def _run_preprocess(self, bound: int) -> set[Symbol]:
         """
         Run the preprocessing of the serialized facts for the given bound.
 
@@ -129,9 +129,9 @@ class COOMMultiSolverApp(COOMSolverApp):
         Returns:
             set[str]: the facts resulting from preprocessing
         """
-        return set(preprocess(self._serialized_facts, max_bound=bound, discrete=True, multishot=True))
+        return set(preprocess(serialized_facts=self._serialized_facts, max_bound=bound, discrete=True, multishot=True))
 
-    def _preprocess_bound(self, bound: int) -> set[str]:
+    def _preprocess_bound(self, bound: int) -> set[Symbol]:
         """
         Preprocess the serialized facts for the given bound and update the fact data structures.
 
@@ -147,13 +147,16 @@ class COOMMultiSolverApp(COOMSolverApp):
         facts = self._run_preprocess(bound)
 
         # split facts into incremental facts and non-incremental facts
-        incremental_facts = set()
-        non_incremental_facts = set()
-        for x in facts:
-            if x.startswith(("inc_set", "incremental")):
-                incremental_facts.add(x)
-            else:
-                non_incremental_facts.add(x)
+        # incremental_facts = set()
+        # non_incremental_facts = set()
+        facts_set = set(facts)
+        incremental_facts = {fact for fact in facts_set if fact.name.startswith(("inc_set", "incremental"))}
+        non_incremental_facts = facts_set - incremental_facts
+        # for x in facts:
+        #     if str(x).startswith(("inc_set", "incremental")):
+        #         incremental_facts.add(x)
+        #     else:
+        #         non_incremental_facts.add(x)
 
         # update incremental data with results from preprocessing
         self._update_incremental_data(incremental_facts)
@@ -179,7 +182,7 @@ class COOMMultiSolverApp(COOMSolverApp):
         inc_expressions = []
         remaining_facts = set()
         for fact in self._new_processed_facts:
-            name, args = _get_fact_name_and_args(fact)
+            name, args = (fact.name, tuple(fact.arguments))  # _get_fact_name_and_args(fact)
 
             # check if the fact is an incremental constraint
             is_incremental_constraint = (
@@ -277,19 +280,19 @@ class COOMMultiSolverApp(COOMSolverApp):
 
         return (part_name, args)
 
-    def _get_prog_part(self, fact: str, bound: int) -> ProgPart:
+    def _get_prog_part(self, fact: Symbol, bound: int) -> ProgPart:
         """
         Get the program part belonging to a fact.
 
         Args:
-            fact (str): The fact represented as a string (with trailing '.')
+            fact (Symbol): The fact represented as a Symbol
             bound (int): the current bound to use as parameter of the program part
 
         Returns:
             ProgPart: the program part containing the rules for the fact
         """
         # convert fact to name and arguments
-        name, args = _get_fact_name_and_args(fact)
+        name, args = (fact.name, tuple(fact.arguments))  # _get_fact_name_and_args(fact)
 
         # check if the fact corresponds to a valid program part
         if name not in [
@@ -324,17 +327,17 @@ class COOMMultiSolverApp(COOMSolverApp):
 
         return program_part
 
-    def _update_incremental_data(self, incremental_facts: set[str]) -> None:
+    def _update_incremental_data(self, incremental_facts: set[Symbol]) -> None:
         """
         Update internal data structures keeping track of the incremental sets and their expressions.
 
         Args:
-            incremental_facts (set[str]): a set of incremental facts to add to the internal incremental data structures
-        """
+            incremental_facts (set[Symbol]): a set of incremental facts to add to the internal incremental data structures
+        """  # noqa: E501
         # incremental_facts contains the predicate:
         # incremental(T,N,Args) indicating an expression of type T with name N is incremental
         #                       Args are the arguments of the expression
-        inc_expressions = {parse_term(x[:-1]) for x in incremental_facts if x.startswith("incremental")}
+        inc_expressions = {x for x in incremental_facts if x.name.startswith("incremental")}
 
         # add incremental expressions
         for exp in inc_expressions:
@@ -555,7 +558,7 @@ class COOMMultiSolverApp(COOMSolverApp):
                 if bound == 0:
                     # ground base with the remaining preprocessed facts added
                     # (needs to be grounded before other program parts below)
-                    control.add("base", [], "".join(self._new_processed_facts))
+                    add_facts_backend(control, list(self._new_processed_facts))
                     control.ground([("base", [])])
 
                 # ground

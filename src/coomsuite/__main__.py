@@ -38,38 +38,23 @@ def main() -> None:
         else:
             write_facts(serialized_facts, join(args.output, splitext(basename(args.input))[0] + "-coom.lp"))
     elif args.command == "check":
-        # with TemporaryDirectory() as temp_dir:
-        #     temp_file = join(temp_dir, "serialized-facts.lp")
-        #     log.info("Saving serialized facts to %s", temp_file)
-        #     write_facts(serialized_facts, temp_file)
-
         processed_facts = preprocess(
-            serialized_facts=serialized_facts,
-            max_bound=args.max_bound,
-            discrete=True,
+            serialized_facts=serialized_facts, max_bound=args.max_bound, discrete=True, multishot=False
         )
-        result = check_solution("".join(processed_facts), args.solution)
+        result = check_solution(processed_facts, args.solution)
         print(result)
 
     elif args.command == "solve":
         log.info("Solving COOM file %s", args.input)
 
-        # with TemporaryDirectory() as temp_dir:
-        #     temp_file = join(temp_dir, "serialized-facts.lp")
-        #     log.info("Saving serialized facts to %s", temp_file)
-        #     write_facts(serialized_facts, temp_file)
-
         if args.show_facts:
-            print(
-                "\n".join(
-                    preprocess(
-                        serialized_facts=serialized_facts,
-                        max_bound=args.initial_bound,
-                        discrete=True,
-                        multishot=args.multishot,
-                    )
-                )
-            )  # nocoverage
+            processed_facts = preprocess(
+                serialized_facts=serialized_facts,
+                max_bound=args.initial_bound,
+                discrete=True,
+                multishot=args.multishot,
+            )
+            print("\n".join([f"{f!s}." for f in processed_facts]))  # nocoverage
         elif unbounded:
             bound_solver = BoundSolver(serialized_facts, args.solver, solver_args + ["--opt-mode=ignore"], args.output)
             bound = bound_solver.get_bounds(

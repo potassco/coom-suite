@@ -20,8 +20,8 @@ class TestClingo(TestCase):
         ctl_args = ["0"]
         if extra_ctl_args:
             ctl_args += extra_ctl_args
-        test, program, files = unpack_test(test_name, TESTS_SOLVE)
-        run_test(test, files=files, program=program, ctl_args=ctl_args, solver="clingo")
+        test, facts, file = unpack_test(test_name, TESTS_SOLVE)
+        run_test(test, file=file, facts=facts, ctl_args=ctl_args, solver="clingo")
 
     def test_structure(self) -> None:
         """
@@ -169,8 +169,8 @@ class TestFlingo(TestCase):
         ctl_args = ["0"]
         if extra_ctl_args:
             ctl_args += extra_ctl_args  # nocoverage
-        test, facts, files = unpack_test(test_name, TESTS_SOLVE, flingo=True)
-        run_test(test, files=files, facts=facts, ctl_args=ctl_args, solver="flingo", preprocess="False")
+        test, facts, file = unpack_test(test_name, TESTS_SOLVE, flingo=True)
+        run_test(test, file=file, facts=facts, ctl_args=ctl_args, solver="flingo", preprocess="False")
 
     def test_structure(self) -> None:
         """

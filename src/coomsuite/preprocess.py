@@ -6,20 +6,20 @@ from clingo import Control
 from clingo.script import enable_python
 from clingo.symbol import Symbol
 
-from .utils import get_encoding
+from .utils import add_facts_backend, get_encoding, get_symbols
 from .utils.logging import get_logger
 
 log = get_logger("main")
 
 
 def preprocess(
-    input_files: list[str] | None = None,
     serialized_facts: str | None = None,
+    input_file: str | None = None,
     max_bound: int = 0,
     discrete: bool = False,
     multishot: bool = False,
     object_bounds: bool = False,
-) -> list[str]:
+) -> list[Symbol]:
     """
     Preprocesses COOM ASP facts into a "grounded" configuration fact format.
 
@@ -28,11 +28,8 @@ def preprocess(
     """
     # input_files = files
     ctl = Control(["-c", f"max_bound={max_bound}"], message_limit=0)
-    if input_files is not None:
-        for f in input_files:
-            ctl.load(f)
-    if serialized_facts is not None:
-        ctl.add(serialized_facts)
+    symbol_facts = get_symbols(serialized_facts, input_file)
+    add_facts_backend(ctl, symbol_facts)
 
     enable_python()
     if object_bounds:
@@ -48,18 +45,16 @@ def preprocess(
 
     ctl.ground()
     with ctl.solve(yield_=True) as handle:
-        facts = [str(s) + "." for s in handle.model().symbols(shown=True)]
-
-    return facts
+        return handle.model().symbols(shown=True)
 
 
-def check_user_input(facts: list[str]) -> None:
+def check_user_input(facts: list[Symbol]) -> None:
     """
     Check if the user input is valid and returns a clingo.SolveResult.
     """
     ctl = Control(message_limit=0)
     ctl.load(get_encoding("user-check.lp"))
-    ctl.add("".join(facts))
+    add_facts_backend(ctl, facts)
     ctl.ground()
     with ctl.solve(yield_=True) as handle:
         warnings = [_parse_user_input_warnings(s) for s in handle.model().symbols(shown=True)]
