@@ -54,7 +54,7 @@ def get_parser() -> ArgumentParser:
     subparsers = parser.add_subparsers(help="Sub commands", dest="command")
 
     # -------------
-    #  Instance parser
+    #  Convert parser
     # -------------
     parser_convert = subparsers.add_parser("convert", help="Convert COOM instance to ASP.")
     parser_convert.add_argument(
@@ -73,6 +73,30 @@ def get_parser() -> ArgumentParser:
     )
 
     parser_convert.add_argument("--user-input", "-u", type=str, help="Input the COOM user input.")
+
+    # -------------
+    #  Check parser
+    # -------------
+    parser_check = subparsers.add_parser("check", help="Check a solution in COOM or ASP.")
+    parser_check.add_argument(
+        "input",
+        type=str,
+        help="Path to the COOM model file",
+    )
+    parser_check.add_argument(
+        "solution",
+        type=str,
+        help="Path to the instance file to check (.coom or .lp)",
+    )
+
+    parser_check.add_argument("--user-input", "-u", type=str, help="Input the COOM user input.")
+    parser_check.add_argument(
+        "--max-bound",
+        "-b",
+        type=int,
+        default=0,
+        help="Max bound for preprocessing",
+    )
     # -------------
     # Solve parser
     # -------------

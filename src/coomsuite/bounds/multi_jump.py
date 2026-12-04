@@ -10,9 +10,9 @@ from clingo import Control
 from clingo.symbol import Function, Number, Symbol
 
 from coomsuite.preprocess import preprocess
-from coomsuite.utils import get_encoding
+from coomsuite.utils import add_facts_backend, get_encoding
 
-from .multi_application import COOMMultiSolverApp, ProgPart, _get_fact_name_and_args
+from .multi_application import COOMMultiSolverApp, ProgPart
 
 OBJECT_PATH = re.compile(r"root(?:\.[A-Za-z_]\w*\[-?\d+\])*")
 """Matches the object paths (as constructed by the dotpath function of the preprocessing) inside a fact"""
@@ -20,22 +20,22 @@ OBJECT_PATH = re.compile(r"root(?:\.[A-Za-z_]\w*\[-?\d+\])*")
 
 class COOMMultiSolverAppJump(COOMMultiSolverApp):
     """
-    Multishot application that grounds incremental program parts only at the bounds that are actually solved.
+        Multishot application that grounds incremental program parts only at the bounds that are actually solved.
 
-    Non-incremental program parts are still collected in steps of 1 but only grounded in one batch
-    corresponding to the bound increase.
-    Incremental programs parts are only added for the actual next bound
-    (except for table constraints, whose rows are checked for the whole range of the jump).
-
-    For incremental functions there are two possible modes:
-    - extend: as when grounding stepwise, the value for the new bound is obtained by extending the
-      value of the previous bound and accounting for all objects between the previous and the new bound
-    - full: does not reuse the old value and recomputes the full aggregates
+        Non-incremental program parts are still collected in steps of 1 but only grounded in one batch
+        corresponding to the bound increase.
+        Incremental programs parts are only added for the actual next bound
+        (except for table constraints, whose rows are checked for the whole range of the jump).
+    str
+        For incremental functions there are two possible modes:
+        - extend: as when grounding stepwise, the value for the new bound is obtained by extending the
+          value of the previous bound and accounting for all objects between the previous and the new bound
+        - full: does not reuse the old value and recomputes the full aggregates
     """
 
     def __init__(
         self,
-        serialized_facts: list[str],
+        serialized_facts: str,
         algorithm: str = "linear",
         initial_bound: int = 0,
         step: int | None = 1,
@@ -59,7 +59,7 @@ class COOMMultiSolverAppJump(COOMMultiSolverApp):
         self._object_bounds: dict[str, int] = {}
         """For every object its bound, i.e. the smallest max_bound at which the object exists"""
 
-    def _run_preprocess(self, bound: int) -> set[str]:
+    def _run_preprocess(self, bound: int) -> set[Symbol]:
         """
         Extend the preprocessing to also compute the bound of every object.
 
@@ -73,19 +73,19 @@ class COOMMultiSolverAppJump(COOMMultiSolverApp):
         Returns:
             set[str]: the facts resulting from preprocessing (without the bounds of the objects)
         """
-        facts = preprocess(self._serialized_facts, max_bound=bound, multishot=True, object_bounds=True)
+        facts = preprocess(serialized_facts=self._serialized_facts, max_bound=bound, multishot=True, object_bounds=True)
 
         remaining_facts = set()
         for fact in facts:
-            if fact.startswith("obj_bound"):
-                _, args = _get_fact_name_and_args(fact)
+            if fact.name.startswith("obj_bound"):
+                args = tuple(fact.arguments)
                 self._object_bounds[args[0].string] = args[1].number
             else:
                 remaining_facts.add(fact)
 
         return remaining_facts
 
-    def _bound_of_fact(self, fact: str) -> int:
+    def _bound_of_fact(self, fact: Symbol) -> int:
         """
         Determine the bound at which a fact becomes available.
 
@@ -101,11 +101,11 @@ class COOMMultiSolverAppJump(COOMMultiSolverApp):
         Returns:
             int: the bound at which the fact becomes available
         """
-        if fact.startswith(("user_include", "user_value")):
+        if fact.name.startswith(("user_include", "user_value")):
             return 0
-        return max((self._object_bounds[path] for path in OBJECT_PATH.findall(fact)), default=0)
+        return max((self._object_bounds[path] for path in OBJECT_PATH.findall(str(fact))), default=0)
 
-    def _preprocess_up_to(self, target: int, start: int) -> dict[int, set[str]]:
+    def _preprocess_up_to(self, target: int, start: int) -> dict[int, set[Symbol]]:
         """
         Preprocess the serialized facts once for the given target bound and group the new facts by bound.
 
@@ -114,12 +114,12 @@ class COOMMultiSolverAppJump(COOMMultiSolverApp):
             start (int): the first bound that has not been processed yet
 
         Returns:
-            dict[int, set[str]]: for every bound in [start, target] the new facts belonging to it
+            dict[int, set[Symbol]]: for every bound in [start, target] the new facts belonging to it
         """
         new_facts = self._preprocess_bound(target)
 
         # group the new facts by the bound they become available at
-        groups: dict[int, set[str]] = {bound: set() for bound in range(start, target + 1)}
+        groups: dict[int, set[Symbol]] = {bound: set() for bound in range(start, target + 1)}
         for fact in new_facts:
             groups[min(max(self._bound_of_fact(fact), start), target)].add(fact)
 
@@ -200,7 +200,7 @@ class COOMMultiSolverAppJump(COOMMultiSolverApp):
                 if bound == 0:
                     # add the base program together with the remaining (non-incremental) bound-0 facts
                     # (needs to be grounded before the other program parts below)
-                    control.add("base", [], "".join(self._new_processed_facts))
+                    add_facts_backend(control, list(self._new_processed_facts))
                     control.ground([("base", [])])
                 else:
                     for fact in self._new_processed_facts:

@@ -25,8 +25,8 @@ class TestSolver(TestCase):
         if extra_ctl_args:
             ctl_args += extra_ctl_args
         for s in solver:
-            test, program, files = unpack_test(test_name, TESTS_SOLVE, solver=s)
-            run_test(test, files=files, program=program, ctl_args=ctl_args, solver=s)
+            test, facts, file = unpack_test(test_name, TESTS_SOLVE, solver=s)
+            run_test(test, file=file, facts=facts, ctl_args=ctl_args, solver=s)
 
     def test_structure(self) -> None:
         """

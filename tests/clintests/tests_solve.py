@@ -1,5 +1,5 @@
 """
-Contains the clintest solving cases and their corresponding input files or programs.
+Contains the clintest solving cases and their corresponding input file or facts.
 
 The key of the dictionary corresponds to the name of the test.
 
@@ -12,10 +12,10 @@ from typing import Any
 from . import TEST_EMPTY, TEST_UNSAT, OptimalModel, StableModels
 
 TESTS_SOLVE: dict[str, dict[str, Any]] = {
-    "empty": {"test": TEST_EMPTY, "program": ""},
+    "empty": {"test": TEST_EMPTY, "facts": ""},
     "optional_part": {
         "test": StableModels({'include("root.a[0]")'}, set()),
-        "program": """
+        "facts": """
             type("root","product").
             type("root.a[0]","A").
             index("root.a[0]",0).
@@ -99,14 +99,14 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "eq_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"10=10"),"boolean").
             binary("10=10","10","=","10").
             constant("10","int").""",
     },
     "neq_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"10!=11"),"boolean").
             binary("10!=11","10","!=","11").
             constant("10","int").
@@ -114,7 +114,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "le_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"9<10"),"boolean").
             binary("9<10","9","<","10").
             constant("9","int").
@@ -122,14 +122,14 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "leq_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"10<=10"),"boolean").
             binary("10<=10","10","<=","10").
             constant("10","int").""",
     },
     "ge_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"12>10"),"boolean").
             binary("12>10","12",">","10").
             constant("10","int").
@@ -137,7 +137,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "geq_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"10>=8"),"boolean").
             binary("10>=8","10",">=","8").
             constant("10","int").
@@ -145,7 +145,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "eq_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"10=11"),"boolean").
             binary("10=11","10","=","11").
             constant("10","int").
@@ -153,21 +153,21 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "neq_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"10!=10"),"boolean").
             binary("10!=10","10","!=","10").
             constant("10","int").""",
     },
     "le_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"10<10"),"boolean").
             binary("10<10","10","<","10").
             constant("10","int").""",
     },
     "leq_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"11<=10"),"boolean").
             binary("11<=10","11","<=","10").
             constant("10","int").
@@ -175,14 +175,14 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "ge_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"10>10"),"boolean").
             binary("10>10","10",">","10").
             constant("10","int").""",
     },
     "geq_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"10>=11"),"boolean").
             binary("10>=11","10",">=","11").
             constant("10","int").
@@ -190,7 +190,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "neg_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"!10=11"),"boolean").
             unary("!10=11","!","10=11").
             binary("10=11","10","=","11").
@@ -199,7 +199,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "par_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"(10=10)"),"boolean").
             unary("(10=10)","()","10=10").
             binary("10=10","10","=","10").
@@ -207,7 +207,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "or_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"10=11||10=10"),"boolean").
             binary("10=11||10=10","10=11","||","10=10").
             binary("10=11","10","=","11").
@@ -217,7 +217,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "and_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"11=11&&10=10"),"boolean").
             binary("11=11&&10=10","11=11","&&","10=10").
             binary("11=11","11","=","11").
@@ -227,7 +227,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "par_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"(10=11)"),"boolean").
             unary("(10=11)","()","10=11").
             binary("10=11","10","=","11").
@@ -236,7 +236,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "neg_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"!10=10"),"boolean").
             unary("!10=10","!","10=10").
             binary("10=10","10","=","10").
@@ -244,7 +244,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "or_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"10=11||10=9"),"boolean").
             binary("10=11||10=9","10=11","||","10=9").
             binary("10=11","10","=","11").
@@ -255,7 +255,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "and_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"10=11&&10=10"),"boolean").
             binary("10=11&&10=10","10=11","&&","10=10").
             binary("10=11","10","=","11").
@@ -265,14 +265,14 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "binary_undef": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"x=5"),"boolean").
             binary("x=5","x","=","5").
             constant("5","int").""",
     },
     "unary_undef": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"!x"),"boolean").
             unary("!x","!","x").""",
     },
@@ -312,7 +312,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "table_undef2": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             part("product").
             type("root","product").
             constraint((0,"root"),"table").
@@ -323,7 +323,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "plus_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"10=5+5"),"boolean").
             binary("10=5+5","10","=","5+5").
             binary("5+5","5","+","5").
@@ -332,7 +332,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "minus_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"5=10-5"),"boolean").
             binary("5=10-5","5","=","10-5").
             binary("10-5","10","-","5").
@@ -341,7 +341,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "mult_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"4=2*2"),"boolean").
             binary("4=2*2","4","=","2*2").
             binary("2*2","2","*","2").
@@ -350,7 +350,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "unary_plus_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"+2=2"),"boolean").
             binary("+2=2","+2","=","2").
             unary("+2","+","2").
@@ -358,7 +358,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "unary_minus_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"-2=0-2"),"boolean").
             binary("-2=0-2","-2","=","0-2").
             binary("0-2","0","-","2").
@@ -368,7 +368,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "plus_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"11=5+5"),"boolean").
             binary("11=5+5","11","=","5+5").
             binary("5+5","5","+","5").
@@ -377,7 +377,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "minus_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"5=11-5"),"boolean").
             binary("5=11-5","5","=","11-5").
             binary("11-5","11","-","5").
@@ -386,7 +386,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "mult_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"5=2*2"),"boolean").
             binary("5=2*2","5","=","2*2").
             binary("2*2","2","*","2").
@@ -395,7 +395,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "unary_minus_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"-2=1-2"),"boolean").
             binary("-2=1-2","-2","=","1-2").
             binary("1-2","1","-","2").
@@ -405,7 +405,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "plus_undef_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"2=2+x"),"boolean").
             binary("2=2+x","2","=","2+x").
             binary("2+x","2","+","x").
@@ -413,7 +413,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "minus_undef_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"2=2-x"),"boolean").
             binary("2=2-x","2","=","2-x").
             binary("2-x","2","-","x").
@@ -421,7 +421,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "plus_undef_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"4=2+x"),"boolean").
             binary("4=2+x","4","=","2+x").
             binary("2+x","2","+","x").
@@ -430,7 +430,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "minus_undef_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"4=2-x"),"boolean").
             binary("4=2-x","4","=","2-x").
             binary("2-x","2","-","x").
@@ -439,7 +439,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "precedence_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"2*2+2=6"),"boolean").
             binary("2*2+2=6","2*2+2","=","6").
             binary("2*2+2","2*2","+","2").
@@ -449,7 +449,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "precedence_par_sat": {
         "test": TEST_EMPTY,
-        "program": """
+        "facts": """
             constraint((0,"2*(2+2)=8"),"boolean").
             binary("2*(2+2)=8","2*(2+2)","=","8").
             binary("2*(2+2)","2","*","(2+2)").
@@ -460,7 +460,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "precedence_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"2*2+2=8"),"boolean").
             binary("2*2+2=8","2*2+2","=","8").
             binary("2*2+2","2*2","+","2").
@@ -470,7 +470,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "precedence_par_unsat": {
         "test": TEST_UNSAT,
-        "program": """
+        "facts": """
             constraint((0,"2*(2+2)=6"),"boolean").
             binary("2*(2+2)=6","2*(2+2)","=","6").
             binary("2*(2+2)","2","*","(2+2)").
@@ -564,10 +564,10 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "add_invalid_variable": {
         "test": StableModels(set()),
-        "program": """
+        "facts": """
         user_include("root.basket[0]").""",
     },
-    "set_invalid_variable": {"test": StableModels(set()), "program": """user_value("root.color[0]","Yellow")."""},
+    "set_invalid_variable": {"test": StableModels(set()), "facts": """user_value("root.color[0]","Yellow")."""},
     "set_invalid_type": {
         "test": StableModels(set(), {'include("root.basket[0]")'}),
     },

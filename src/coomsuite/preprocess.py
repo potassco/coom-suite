@@ -6,28 +6,29 @@ from clingo import Control
 from clingo.script import enable_python
 from clingo.symbol import Symbol
 
-from .utils import get_encoding
+from .utils import add_facts_backend, get_encoding, get_symbols
 from .utils.logging import get_logger
 
 log = get_logger("main")
 
 
 def preprocess(
-    files: list[str],
+    serialized_facts: str | None = None,
+    input_file: str | None = None,
     max_bound: int = 0,
     multishot: bool = False,
     object_bounds: bool = False,
-) -> list[str]:
+) -> list[Symbol]:
     """
     Preprocesses COOM ASP facts into a "grounded" configuration fact format.
 
     With object_bounds the bound at which every object becomes available is computed as well
     (only needed for multishot solving with jump grounding).
     """
-    input_files = files
+    # input_files = files
     ctl = Control(["-c", f"max_bound={max_bound}"], message_limit=0)
-    for f in input_files:
-        ctl.load(f)
+    symbol_facts = get_symbols(serialized_facts, input_file)
+    add_facts_backend(ctl, symbol_facts)
 
     enable_python()
     if object_bounds:
@@ -40,19 +41,17 @@ def preprocess(
 
     ctl.ground()
     with ctl.solve(yield_=True) as handle:
-        facts = [str(s) + "." for s in handle.model().symbols(shown=True)]
-
-    return facts
+        return handle.model().symbols(shown=True)
 
 
-def check_user_input(facts: list[str]) -> None:
+def check_user_input(facts: list[Symbol]) -> None:
     """
     Check if the user input is valid and returns a clingo.SolveResult.
     """
     ctl = Control(message_limit=0)
     enable_python()
     ctl.load(get_encoding("user-check.lp"))
-    ctl.add("".join(facts))
+    add_facts_backend(ctl, facts)
     ctl.ground()
     with ctl.solve(yield_=True) as handle:
         warnings = [_parse_user_input_warnings(s) for s in handle.model().symbols(shown=True)]

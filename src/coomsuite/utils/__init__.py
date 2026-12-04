@@ -5,7 +5,8 @@ Utilities.
 from importlib.resources import as_file, files
 
 from antlr4 import CommonTokenStream, InputStream
-from clingo import Symbol
+from clingo import Control, Symbol
+from clingo.symbol import parse_term
 
 from coomsuite.utils.parse_coom import ASPModelVisitor, ASPUserInputVisitor
 
@@ -13,22 +14,6 @@ from .coom_grammar.model.ModelLexer import ModelLexer
 from .coom_grammar.model.ModelParser import ModelParser
 from .coom_grammar.user.UserInputLexer import UserInputLexer
 from .coom_grammar.user.UserInputParser import UserInputParser
-
-# mypy: allow-untyped-calls
-
-
-def get_encoding(file_name: str) -> str:  # nocoverage
-    """
-    Get the path to a given ASP encoding in the encodings folder.
-
-    Args:
-        file_name (str): The name of the ASP encoding with the extension
-
-    Returns:
-        str: The string for the path to the ASP encoding
-    """
-    with as_file(files("coomsuite") / "encodings" / file_name) as file:
-        return str(file)
 
 
 def run_antlr4_visitor(coom_input_stream: InputStream, grammar: str) -> list[str]:
@@ -58,6 +43,46 @@ def run_antlr4_visitor(coom_input_stream: InputStream, grammar: str) -> list[str
         visitor = ASPUserInputVisitor()
         visitor.visitUser_input(tree)
     return visitor.output_asp
+
+
+def get_encoding(file_name: str) -> str:  # nocoverage
+    """
+    Get the path to a given ASP encoding in the encodings folder.
+
+    Args:
+        file_name (str): The name of the ASP encoding with the extension
+
+    Returns:
+        str: The string for the path to the ASP encoding
+    """
+    with as_file(files("coomsuite") / "encodings" / file_name) as file:
+        return str(file)
+
+
+def add_facts_backend(ctl: Control, facts: list[Symbol]) -> None:
+    """
+    Add a list of symbols as facts via the backend.
+    """
+    with ctl.backend() as backend:
+        for fact in facts:
+            atom_fact = backend.add_atom(fact)
+            backend.add_rule([atom_fact])
+
+
+def get_symbols(facts: str | None = None, file_path: str | None = None) -> list[Symbol]:
+    """
+    Convert program containing only facts to a list of clingo Symbols.
+
+    Input can be a string and/or a path to a file.
+    """
+    facts_split = []
+    if facts:
+        facts_split.extend(facts.split("\n"))
+    if file_path:
+        with open(file_path, encoding="utf-8") as f:
+            facts_split.extend(list(f))
+    string_facts = [fact.strip().removesuffix(".") for fact in facts_split if not fact.startswith("%")]
+    return [parse_term(fact) for fact in string_facts if fact not in ["", "\n"]]
 
 
 def asp2coom(s: Symbol) -> str:

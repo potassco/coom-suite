@@ -18,8 +18,8 @@ class TestPreprocess(TestCase):
         """
         Run a clintest test with the preprocessing encoding (using clingo).
         """
-        test, program, files = unpack_test(test_name, TESTS_PREPROCESS)
-        run_test(test, files=files, program=program, ctl_args=["0"], solver="preprocess", **kwargs)
+        test, facts, file = unpack_test(test_name, TESTS_PREPROCESS)
+        run_test(test, file=file, facts=facts, ctl_args=["0"], solver="preprocess", **kwargs)
 
     def test_structure(self) -> None:
         """

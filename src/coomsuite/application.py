@@ -18,7 +18,7 @@ from flingo.__main__ import AppConfig as FlingoConfig
 from flingo.parsing import THEORY, HeadBodyTransformer
 from flingo.translator import Translator
 
-from .utils import asp2coom, get_encoding
+from .utils import add_facts_backend, asp2coom, get_encoding
 from .utils.logging import get_logger
 
 # mypy: allow-untyped-calls
@@ -97,12 +97,14 @@ class COOMSolverApp(Application):
     def __init__(
         self,
         log_level: str = "",
+        facts: list[Symbol] | None = None,
         options: dict[str, Any] | None = None,
         istest: bool = False,
     ) -> None:
         """
         Create application.
         """
+        self._facts = list(facts) if facts is not None else []
         self._options = {"solver": "clingo", "output_format": "asp"} if options is None else options
         self._istest = istest
         self._log_level = "WARNING" if log_level == "" else log_level
@@ -172,6 +174,7 @@ class COOMSolverApp(Application):
         Run the main function.
         """
         enable_python()
+        add_facts_backend(control, self._facts)
         encoding = get_encoding(f"encoding-base-{self._options['solver']}.lp")
         show = get_encoding(f"show-{self._options['solver']}.lp")
         for f in files:
