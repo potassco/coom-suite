@@ -2,13 +2,14 @@
 - [x] Add user check support for float values
 - [x] Add float support for `user.lp` of clingo-lpx
 - [ ] Fix solve tests for clingo-lpx
-  - [ ] Numeric ranges can only be subset checked
-  - [ ] Test that optimization tests really work
+  - [x] Numeric ranges can only be subset checked
+  - [x] Test that optimization tests really work
+  - [ ] Get correct type of lpx variables and assign precision to floats
   - [ ] Add `_constant_` prefix to numeric constants in the test input or check
     that they still work correctly
-- [ ] Get rid of `ftest` keyword and try to pass along the solver while
+- [x] Get rid of `ftest` keyword and try to pass along the solver while
   unpacking tests
-- [ ] Fix last preprocessing tests with Copilot
+- [x] Fix last preprocessing tests with Copilot
 - [ ] Add more float tests
   - [ ] Binary formulas
   - [ ] Arithmetics
