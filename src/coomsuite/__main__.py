@@ -4,9 +4,8 @@ The main entry point for the application.
 
 import sys
 from os.path import basename, join, splitext
-from tempfile import TemporaryDirectory
 
-from . import convert_coom, solve, write_facts
+from . import check_solution, convert_coom, solve, write_facts
 from .bounds.solver import BoundSolver
 from .preprocess import preprocess
 from .utils.logging import configure_logging, get_logger
@@ -38,42 +37,42 @@ def main() -> None:
             print(serialized_facts)
         else:
             write_facts(serialized_facts, join(args.output, splitext(basename(args.input))[0] + "-coom.lp"))
+    elif args.command == "check":
+        processed_facts = preprocess(serialized_facts=serialized_facts, max_bound=args.max_bound, multishot=False)
+        result = check_solution(processed_facts, args.solution)
+        print(result)
 
     elif args.command == "solve":
         log.info("Solving COOM file %s", args.input)
 
-        with TemporaryDirectory() as temp_dir:
-            temp_file = join(temp_dir, "serialized-facts.lp")
-            log.info("Saving serialized facts to %s", temp_file)
-            write_facts(serialized_facts, temp_file)
-
-            if args.show_facts:
-                print(
-                    "\n".join(
-                        preprocess([temp_file], max_bound=args.initial_bound, discrete=True, multishot=args.multishot)
-                    )
-                )  # nocoverage
-            elif unbounded:
-                bound_solver = BoundSolver([temp_file], args.solver, solver_args + ["--opt-mode=ignore"], args.output)
-                bound = bound_solver.get_bounds(
-                    algorithm=args.bounds,
-                    initial_bound=args.initial_bound,
-                    step=args.step,
-                    base=args.base,
-                    use_multishot=args.multishot,
-                    grounding=args.grounding,
-                    fix_externals=args.fix_externals,
-                )
-                if bound is None:
-                    sys.exit(1)
-                if optimize:
-                    print(f"\n Optimizing with minimal upper bound {bound}.")
-                    solve([temp_file], args.solver, bound, solver_args, args.output)
-                    print(f"\n The minimal upper bound is {bound}.")
-                else:
-                    print(f"\n The minimal upper bound is {bound}.")
+        if args.show_facts:
+            processed_facts = preprocess(
+                serialized_facts=serialized_facts,
+                max_bound=args.initial_bound,
+                multishot=args.multishot,
+            )
+            print("\n".join([f"{f!s}." for f in processed_facts]))  # nocoverage
+        elif unbounded:
+            bound_solver = BoundSolver(serialized_facts, args.solver, solver_args + ["--opt-mode=ignore"], args.output)
+            bound = bound_solver.get_bounds(
+                algorithm=args.bounds,
+                initial_bound=args.initial_bound,
+                step=args.step,
+                base=args.base,
+                use_multishot=args.multishot,
+                grounding=args.grounding,
+                fix_externals=args.fix_externals,
+            )
+            if bound is None:
+                sys.exit(1)
+            if optimize:
+                print(f"\n Optimizing with minimal upper bound {bound}.")
+                solve(serialized_facts, args.solver, bound, solver_args, args.output)
+                print(f"\n The minimal upper bound is {bound}.")
             else:
-                solve([temp_file], args.solver, 0, solver_args, args.output)
+                print(f"\n The minimal upper bound is {bound}.")
+        else:
+            solve(serialized_facts, args.solver, 0, solver_args, args.output)
 
 
 if __name__ == "__main__":

@@ -14,6 +14,6 @@ coom_require(0,"count(boxes)>=2").
 coom_binary("count(boxes)>=2","count(boxes)",">=","2").
 coom_function("product","count(boxes)","count","boxes").
 coom_path("boxes",0,"boxes").
-coom_number("2",2).
+coom_constant("2","int").
 
 coom_user_include("root.bags[2]").

@@ -10,30 +10,65 @@ from clingcon import ClingconTheory
 from clingo import Control, Model, Symbol
 from clingo.application import Application, ApplicationOptions, Flag
 from clingo.ast import Location, Position, ProgramBuilder, Rule, parse_files
-from clingo.symbol import Function, SymbolType
+from clingo.script import enable_python
+from clingo.symbol import Function, Number, String, SymbolType
+from clingolpx import ClingoLPXTheory
 from flingo.__main__ import CSP, DEF, MAX_INT, MIN_INT, Statistic
 from flingo.__main__ import AppConfig as FlingoConfig
 from flingo.parsing import THEORY, HeadBodyTransformer
-from flingo.translator import AUX, Translator
+from flingo.translator import Translator
 
-from .utils import asp2coom, get_encoding
+from .utils import add_facts_backend, asp2coom, get_encoding
 from .utils.logging import get_logger
 
 # mypy: allow-untyped-calls
 log = get_logger("main")
 
 
-def _get_valuation(model: Model) -> list[Symbol]:
-    return [
-        Function("value", assignment.arguments)
-        for assignment in model.symbols(theory=True)
-        if assignment.name == CSP
-        and len(assignment.arguments) == 2
-        and model.contains(
-            Function(DEF, [Function(str(assignment.arguments[0]), [], True)])
-        )  # Temporary fix until flingo fixes String behavior
-        and not (assignment.arguments[0].type is SymbolType.Function and assignment.arguments[0].name == AUX)
-    ]
+def _get_valuation(model: Model, solver: str) -> list[Symbol]:
+    """
+    Create value/2 predicates of hybrid solvers for model output.
+    """
+
+    def _convert_lpx(args: list[Symbol]) -> list[Symbol]:
+        """
+        Convert clingo-lpx assignments to integers if possible.
+        """
+        variable, value = args
+        # TODO: Get correct type of variable and assign precision to floats
+        if value.type is SymbolType.String:
+            try:
+                value = Number(int(value.string))
+            except ValueError:
+                # TODO: Check required precision?
+                numerator, denominator = value.string.split("/")
+                # precision_atom = [a for a in model.symbols(atoms=True) if a.name == "precision"]
+                # print(precision_atom)
+                # precision = 1
+                value = String(str(float(numerator) / float(denominator)))
+            # with contextlib.suppress(ValueError):
+            #     value = Number(int(value.string))
+        return [variable, value]
+
+    if solver in ["flingo", "clingcon"]:
+        return [
+            Function("value", assignment.arguments)
+            for assignment in model.symbols(theory=True)
+            if assignment.name == CSP
+            and len(assignment.arguments) == 2
+            and assignment.arguments[0].type is SymbolType.String
+            and model.contains(Function("include", [String(assignment.arguments[0].string)]))
+        ]
+    elif solver == "clingolpx":
+        return [
+            Function("value", _convert_lpx(assignment.arguments))
+            for assignment in model.symbols(theory=True)
+            if assignment.name == "__lpx"
+            and len(assignment.arguments) == 2
+            and assignment.arguments[0].type is SymbolType.String
+            and model.contains(Function("include", [String(assignment.arguments[0].string)]))
+        ]
+    raise ValueError(f"Unknown solver {solver}.")  # nocoverage
 
 
 def _sym_to_prg(symbols: Sequence[Symbol], output: str | None = "asp") -> str:  # nocoverage
@@ -58,25 +93,30 @@ class COOMSolverApp(Application):
     _options: dict[str, Any]
     _istest: bool
     _log_level: str
-    config: FlingoConfig
-    _propagator: ClingconTheory
+    config: Any
+    _propagator: ClingconTheory | ClingoLPXTheory
     program_name: str = "COOM Suite"
-    version: str = "1.1.0"
+    version: str = "1.3.0"
 
     def __init__(
         self,
         log_level: str = "",
+        facts: list[Symbol] | None = None,
         options: dict[str, Any] | None = None,
         istest: bool = False,
     ) -> None:
         """
         Create application.
         """
+        self._facts = list(facts) if facts is not None else []
         self._options = {"solver": "clingo", "output_format": "asp"} if options is None else options
         self._istest = istest
         self._log_level = "WARNING" if log_level == "" else log_level
         self.config = FlingoConfig(MIN_INT, MAX_INT, Flag(False), Flag(False), DEF)
-        self._propagator = ClingconTheory()
+        if self._options["solver"] == "clingolpx":
+            self._propagator = ClingoLPXTheory()
+        else:
+            self._propagator = ClingconTheory()
 
     def parse_log_level(self, log_level: str) -> bool:  # nocoverage
         """
@@ -114,13 +154,13 @@ class COOMSolverApp(Application):
         Args:
             model (Model): clingo Model
         """
-        if self._options["solver"] == "flingo":
+        if self._options["solver"] in ["flingo", "clingcon", "clingolpx"]:
             self._propagator.on_model(model)
 
             if self._istest:
                 # this slows down solving considerably but makes tests for clingo and flingo uniform
                 # better way?
-                model.extend(_get_valuation(model))
+                model.extend(_get_valuation(model, self._options["solver"]))
         # log.debug("------- Full model -----") # disabled because makes solving much slower
         # log.debug("\n".join([str(s) for s in model.symbols(atoms=True, shown=True, theory=True)]))
 
@@ -128,21 +168,17 @@ class COOMSolverApp(Application):
         """
         Print a model on the console.
         """
-        if self._options["solver"] == "clingo":
-            output_symbols = model.symbols(shown=True)
-        elif self._options["solver"] == "flingo":
-            output_symbols = [
-                atom
-                for atom in model.symbols(shown=True)
-                if not (atom.name == self.config.defined and len(atom.arguments) == 1)
-            ]
-            output_symbols.extend(_get_valuation(model))
+        output_symbols = list(model.symbols(shown=True))
+        if self._options["solver"] in ["flingo", "clingcon", "clingolpx"]:
+            output_symbols.extend(_get_valuation(model, self._options["solver"]))
         print(_sym_to_prg(output_symbols, self._options["output_format"]))
 
     def main(self, control: Control, files: Sequence[str]) -> None:
         """
         Run the main function.
         """
+        enable_python()
+        add_facts_backend(control, self._facts)
         encoding = get_encoding(f"encoding-base-{self._options['solver']}.lp")
         show = get_encoding(f"show-{self._options['solver']}.lp")
         for f in files:
@@ -153,26 +189,35 @@ class COOMSolverApp(Application):
             control.load(show)
             control.ground()
             control.solve()
+        elif self._options["solver"] in ["flingo", "clingcon", "clingolpx"]:
+            if self._options["solver"] == "clingolpx":
+                self._propagator.configure("strict", "1")
 
-        elif self._options["solver"] == "flingo":
             self._propagator.register(control)
-            self._propagator.configure("max-int", str(self.config.max_int))
-            self._propagator.configure("min-int", str(self.config.min_int))
+            if self._options["solver"] in ["flingo", "clingcon"]:
+                self._propagator.configure("max-int", str(self.config.max_int))
+                self._propagator.configure("min-int", str(self.config.min_int))
 
-            control.add("base", [], THEORY)
+            if self._options["solver"] == "flingo":
+                control.add("base", [], THEORY)
 
-            with ProgramBuilder(control) as bld:
-                hbt = HeadBodyTransformer()
+                with ProgramBuilder(control) as bld:
+                    hbt = HeadBodyTransformer()
 
-                parse_files([encoding, show], lambda ast: bld.add(hbt.visit(ast)))
-                pos = Position("<string>", 1, 1)
-                loc = Location(pos, pos)
-                for rule in hbt.rules_to_add:
-                    bld.add(Rule(loc, rule[0], rule[1]))  # nocoverage # Not sure when this is needed
+                    parse_files([encoding, show], lambda ast: bld.add(hbt.visit(ast)))
+                    pos = Position("<string>", 1, 1)
+                    loc = Location(pos, pos)
+                    for rule in hbt.rules_to_add:
+                        bld.add(Rule(loc, rule[0], rule[1]))  # nocoverage # Not sure when this is needed
+            else:
+                with ProgramBuilder(control) as bld:
+                    parse_files([encoding, show], lambda stm: self._propagator.rewrite_ast(stm, bld.add))
 
             control.ground([("base", [])])
-            translator = Translator(control, self.config, Statistic())
-            translator.translate(control.theory_atoms)
+
+            if self._options["solver"] == "flingo":
+                translator = Translator(control, self.config, Statistic())
+                translator.translate(control.theory_atoms)
 
             self._propagator.prepare(control)
             control.solve(on_model=self.on_model, on_statistics=self._propagator.on_statistics)

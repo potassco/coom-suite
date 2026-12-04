@@ -1,0 +1,6 @@
+color[0] = "Yellow"
+frontWheel[0] = "W18"
+frontWheel[0].size[0] = 18
+rearWheel[0] = "W18"
+rearWheel[0].size[0] = 18
+wheelSupport[0] = "False"

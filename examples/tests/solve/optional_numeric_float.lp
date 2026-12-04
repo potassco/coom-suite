@@ -1,8 +1,8 @@
 type("root","product").
 type("root.a[0]","A").
-discrete("A").
-domain("A","A1").
-domain("A","A2").
+numeric("A","float").
+range("A",1,2).
+precision("A",1).
 index("root.a[0]",0).
 parent("root.a[0]","root").
 part("product").

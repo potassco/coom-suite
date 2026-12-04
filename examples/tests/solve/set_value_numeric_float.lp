@@ -1,12 +1,11 @@
 type("root","product").
 type("root.a[0]","A").
-integer("A").
-range("A",#inf,2).
+numeric("A","float").
+range("A",1,2).
+precision("A",1).
 index("root.a[0]",0).
 parent("root.a[0]","root").
 constraint(("root.a",1),"lowerbound").
 set("root.a","root.a[0]").
 part("product").
-constraint((1,"root.a[0]>0"),"boolean").
-binary("root.a[0]>0","root.a[0]",">","0").
-number("0",0).
+user_value("root.a[0]","1.3").

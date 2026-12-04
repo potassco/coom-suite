@@ -56,6 +56,10 @@ def fmt_implication(a,b):
     return String(f'{fmt_unary(a,_NOT).string}||{b.string}')
 
 @lru_cache(maxsize=None)
+def num_const(c):
+    return String(f'_constant_{c.string}')
+
+@lru_cache(maxsize=None)
 def parse_dotpath(x):
     """
     Parses a dotpath string (as produced by fmt_dotpath) back into the internal representation.

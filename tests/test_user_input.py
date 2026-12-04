@@ -6,6 +6,7 @@ from os.path import join
 from unittest import TestCase
 
 from coomsuite.preprocess import check_user_input
+from coomsuite.utils import get_symbols
 from coomsuite.utils.logging import get_logger
 
 from .clintests.tests_solve import TESTS_SOLVE
@@ -23,13 +24,13 @@ class TestUserInputCheck(TestCase):
         Run a test checking the user input for validity.
         """
         test_dict = TESTS_SOLVE[test]
-        program = test_dict.get("program", None)
-        if not program:
-            program = []
-            with open(join("examples", "tests", "solve", f"{test}.lp"), encoding="utf-8") as f:
-                program.extend(f.readlines())
+        facts = test_dict.get("facts", None)
+
+        file_path = join("examples", "tests", "solve", f"{test}.lp") if not facts else None
+        symbol_facts = get_symbols(facts, file_path)
+
         with self.assertLogs(log, level="WARNING") as ctx:
-            check_user_input(program)
+            check_user_input(symbol_facts)
         self.assertEqual(ctx.output, [f"WARNING:main:{expected_msg}"])
 
     def test_user_input_check(self) -> None:
@@ -46,9 +47,18 @@ class TestUserInputCheck(TestCase):
         #     "add_invalid_type", "Invalid user input.\nVariable root.basket[0] cannot be added: Not a part."
         # )
         self.user_check(
-            "set_invalid_value_discrete",
+            "set_invalid_value_discrete_str",
             'Invalid user input.\nValue "Yellow" is not in domain of variable "root.color[0]".',
         )
         self.user_check(
-            "set_invalid_value_num", 'Invalid user input.\nValue "11" is not in domain of variable "root.size[0]".'
+            "set_invalid_value_discrete_int",
+            'Invalid user input.\nValue "11" is not in domain of variable "root.size[0]".',
+        )
+        self.user_check(
+            "set_invalid_value_numeric_int",
+            'Invalid user input.\nValue "11" is not in domain of variable "root.size[0]".',
+        )
+        self.user_check(
+            "set_invalid_value_numeric_float",
+            'Invalid user input.\nValue "2.1" is not in domain of variable "root.size[0]".',
         )

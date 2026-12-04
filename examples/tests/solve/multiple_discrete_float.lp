@@ -1,8 +1,9 @@
 type("root","product").
 type("root.a[0]","A").
 type("root.a[1]","A").
-integer("A").
-range("A",1,2).
+discrete("A","float").
+domain("A","1.4").
+domain("A","2.5").
 index("root.a[0]",0).
 index("root.a[1]",1).
 parent("root.a[0]","root").

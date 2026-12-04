@@ -2,19 +2,18 @@
 The coomsuite project.
 """
 
-from tempfile import NamedTemporaryFile
-
 from antlr4 import FileStream
+from clingo import Control, SolveResult, Symbol
 from clingo.application import clingo_main
 
 from .application import COOMSolverApp
 from .preprocess import check_user_input, preprocess
-from .utils import run_antlr4_visitor
+from .utils import add_facts_backend, coom2asp, get_encoding, run_antlr4_visitor
 from .utils.logging import get_logger
 
 log = get_logger("main")
 
-SOLVERS = ["clingo", "flingo"]
+SOLVERS = ["clingo", "flingo", "clingcon", "clingolpx"]
 
 
 def write_facts(facts: str, outfile: str) -> None:  # nocoverage
@@ -60,8 +59,30 @@ def convert_coom(coom_model: str, coom_user: str | None = None) -> tuple[str, bo
     return asp_instance, unbounded, optimize
 
 
+def check_solution(model_facts: list[Symbol], solution_file: str) -> SolveResult:
+    """
+    Check a solution to a COOM model specified in the COOM or ASP output format.
+    """
+    ctl = Control(message_limit=0)
+    add_facts_backend(ctl, model_facts)
+
+    if solution_file.endswith(".coom"):
+        with open(solution_file, mode="r") as f:
+            solution_facts = f.readlines()
+        solution_facts = " ".join([f"{coom2asp(f)}." for f in solution_facts])
+        ctl.add(solution_facts)
+    elif solution_file.endswith(".lp"):
+        ctl.load(solution_file)
+
+    encoding = "solution-check.lp"
+    ctl.load(get_encoding(encoding))
+
+    ctl.ground()
+    return ctl.solve()
+
+
 def solve(
-    serialized_facts: list[str],
+    serialized_facts: str,
     solver: str,
     max_bound: int,
     clingo_args: list[str],
@@ -71,24 +92,17 @@ def solve(
     Preprocesses and solves a serialized COOM instance.
     """
     # Preprocess serialized ASP facts
-    processed_facts = preprocess(
-        serialized_facts,
-        max_bound=max_bound,
-        discrete=solver == "clingo",
-    )
+    processed_facts = preprocess(serialized_facts, max_bound=max_bound, multishot=False)
     check_user_input(processed_facts)
-
-    with NamedTemporaryFile(mode="w", delete=False) as tmp:
-        tmp_name = tmp.name
-        tmp.write("".join(processed_facts))
 
     # Solve the ASP instance
     return clingo_main(
         COOMSolverApp(
+            facts=processed_facts,
             options={
                 "solver": solver,
                 "output_format": output,
-            }
+            },
         ),
-        [tmp_name] + clingo_args,
+        clingo_args,
     )

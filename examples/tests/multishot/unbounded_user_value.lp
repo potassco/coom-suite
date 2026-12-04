@@ -23,6 +23,6 @@ coom_context(1,"product").
 coom_require(1,"total>=26").
 coom_binary("total>=26","total",">=","26").
 coom_path("total",0,"total").
-coom_number("26",26).
+coom_constant("26","int").
 
 coom_user_value("root.bags[2].weight[0]",5).
