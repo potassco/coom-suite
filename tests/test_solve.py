@@ -58,17 +58,15 @@ class TestSolver(TestCase):
         self.run_test("optional_numeric_int")
         self.run_test("multiple_numeric_int")
 
+        # TODO: Fix precision in output of clingo-lpx
         self.run_test("simple_numeric_float", solver=["clingolpx"])
         self.run_test("optional_numeric_float", solver=["clingolpx"])
         self.run_test("multiple_numeric_float", solver=["clingolpx"])
 
-        self.run_test("unbounded_numeric_int", solver=["flingo", "clingcon", "clingolpx"])
-        self.run_test("unbounded_numeric_int_below", solver=["flingo", "clingcon", "clingolpx"])
-        self.run_test("unbounded_numeric_int_above", solver=["flingo", "clingcon", "clingolpx"])
-
-        self.run_test("unbounded_numeric_float", solver=["clingolpx"])
-        self.run_test("unbounded_numeric_float_below", solver=["clingolpx"])
-        self.run_test("unbounded_numeric_float_above", solver=["clingolpx"])
+        # Unbounded ranges not supported in clingo-lpx
+        self.run_test("unbounded_numeric_int", solver=["flingo", "clingcon"])
+        self.run_test("unbounded_numeric_int_below", solver=["flingo", "clingcon"])
+        self.run_test("unbounded_numeric_int_above", solver=["flingo", "clingcon"])
 
     def test_boolean_constraints(self) -> None:
         """
@@ -189,4 +187,4 @@ class TestSolver(TestCase):
         self.run_test("set_invalid_value_discrete_int")
 
         self.run_test("set_invalid_value_numeric_int")
-        self.run_test("set_invalid_value_numeric_float", solver=["clingolpx"])
+        self.run_test("set_invalid_value_numeric_float", solver=["clingolpx"])  # TODO: Fix precision output

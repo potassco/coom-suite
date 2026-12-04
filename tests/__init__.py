@@ -4,6 +4,7 @@ Basic functions to run tests.
 
 from collections.abc import Callable, Sequence
 from copy import deepcopy
+from inspect import signature
 from os.path import join
 from typing import Any, cast
 
@@ -40,9 +41,15 @@ def unpack_test(test_name: str, tests: dict[str, Any], solver: str = "clingo") -
     file = test_dict.get("file", f"{test_name}.lp") if facts is None else None
     if "test_factory" in test_dict:
         models = test_dict["models"]
+
+        factory = test_dict["test_factory"]
+        kwargs = {"solver": solver}
+        if "numeric" in signature(factory).parameters:
+            kwargs["numeric"] = test_dict.get("numeric", False)
+
         if isinstance(models, set):
             models = (models,)
-        test = test_dict["test_factory"](*models, solver=solver)
+        test = factory(*models, **kwargs)
     else:
         test = test_dict["test"]
     test_with_name = Record(Context(test, str_=lambda test: f"{test_name} \n solver: {solver} \n\n {test!s}"))

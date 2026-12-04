@@ -90,10 +90,12 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     "simple_numeric_int": {
         "test_factory": StableModels,
         "models": ({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
+        "numeric": True,
     },
     "optional_numeric_int": {
         "test_factory": StableModels,
         "models": (set(), {'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
+        "numeric": True,
     },
     "multiple_numeric_int": {
         "test_factory": StableModels,
@@ -103,18 +105,67 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
             {'value("root.a[0]",2)', 'value("root.a[1]",1)'},
             {'value("root.a[0]",2)', 'value("root.a[1]",2)'},
         ),
+        "numeric": True,
+    },
+    "simple_numeric_float": {
+        "test_factory": StableModels,
+        "models": (
+            {'value("root.size[0]","1.0")'},
+            {'value("root.size[0]","1.1")'},
+            {'value("root.size[0]","1.2")'},
+            {'value("root.size[0]","1.3")'},
+            {'value("root.size[0]","1.4")'},
+            {'value("root.size[0]","1.5")'},
+            {'value("root.size[0]","1.6")'},
+            {'value("root.size[0]","1.7")'},
+            {'value("root.size[0]","1.8")'},
+            {'value("root.size[0]","1.9")'},
+            {'value("root.size[0]","2.0")'},
+        ),
+        "numeric": True,
+    },
+    "optional_numeric_float": {
+        "test_factory": StableModels,
+        "models": (
+            set(),
+            {'value("root.size[0]","1.0")'},
+            {'value("root.size[0]","1.1")'},
+            {'value("root.size[0]","1.2")'},
+            {'value("root.size[0]","1.3")'},
+            {'value("root.size[0]","1.4")'},
+            {'value("root.size[0]","1.5")'},
+            {'value("root.size[0]","1.6")'},
+            {'value("root.size[0]","1.7")'},
+            {'value("root.size[0]","1.8")'},
+            {'value("root.size[0]","1.9")'},
+            {'value("root.size[0]","2.0")'},
+        ),
+        "numeric": True,
+    },
+    "multiple_numeric_float": {
+        "test_factory": StableModels,
+        "models": (
+            {'value("root.a[0]",1)', 'value("root.a[1]",1)'},
+            {'value("root.a[0]",1)', 'value("root.a[1]",2)'},
+            {'value("root.a[0]",2)', 'value("root.a[1]",1)'},
+            {'value("root.a[0]",2)', 'value("root.a[1]",2)'},
+        ),
+        "numeric": True,
     },
     "unbounded_numeric_int": {
         "test_factory": StableModels,
         "models": ({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
+        "numeric": True,
     },
     "unbounded_numeric_int_below": {
         "test_factory": StableModels,
         "models": ({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
+        "numeric": True,
     },
     "unbounded_numeric_int_above": {
         "test_factory": StableModels,
         "models": ({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
+        "numeric": True,
     },
     "eq_sat": {
         "test": TEST_EMPTY,
@@ -510,6 +561,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     "sum": {
         "test_factory": StableModels,
         "models": ({'value("root.x[0]",1)', 'value("root.x[1]",2)'}, {'value("root.x[0]",2)', 'value("root.x[1]",1)'}),
+        "numeric": True,
     },
     "min": {
         "test_factory": StableModels,
@@ -583,10 +635,12 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     "set_value_numeric_int": {
         "test_factory": StableModels,
         "models": ({'value("root.a[0]",1)'}),
+        "numeric": True,
     },
     "set_value_numeric_float": {
         "test_factory": StableModels,
         "models": ({'value("root.a[0]","1.3")'}),
+        "numeric": True,
     },
     "add_invalid_variable": {
         "test_factory": StableModels,
@@ -614,6 +668,7 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     "set_invalid_value_numeric_int": {
         "test_factory": StableModels,
         "models": ({'value("root.size[0]",1)'}, {'value("root.size[0]",2)'}, {'value("root.size[0]",3)'}),
+        "numeric": True,
     },
     "set_invalid_value_numeric_float": {
         "test_factory": StableModels,
@@ -630,5 +685,6 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
             {'value("root.size[0]","1.9")'},
             {'value("root.size[0]","2.0")'},
         ),
+        "numeric": True,
     },
 }

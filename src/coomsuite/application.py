@@ -30,17 +30,21 @@ def _get_valuation(model: Model, solver: str) -> list[Symbol]:
     Create value/2 predicates of hybrid solvers for model output.
     """
 
-    def _convert_lpx_int(args: list[Symbol]) -> list[Symbol]:
+    def _convert_lpx(args: list[Symbol]) -> list[Symbol]:
         """
         Convert clingo-lpx assignments to integers if possible.
         """
         variable, value = args
+        # TODO: Get correct type of variable and assign precision to floats
         if value.type is SymbolType.String:
             try:
                 value = Number(int(value.string))
             except ValueError:
                 # TODO: Check required precision?
                 numerator, denominator = value.string.split("/")
+                # precision_atom = [a for a in model.symbols(atoms=True) if a.name == "precision"]
+                # print(precision_atom)
+                # precision = 1
                 value = String(str(float(numerator) / float(denominator)))
             # with contextlib.suppress(ValueError):
             #     value = Number(int(value.string))
@@ -57,7 +61,7 @@ def _get_valuation(model: Model, solver: str) -> list[Symbol]:
         ]
     elif solver == "clingolpx":
         return [
-            Function("value", _convert_lpx_int(assignment.arguments))
+            Function("value", _convert_lpx(assignment.arguments))
             for assignment in model.symbols(theory=True)
             if assignment.name == "__lpx"
             and len(assignment.arguments) == 2

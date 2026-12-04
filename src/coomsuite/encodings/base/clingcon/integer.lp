@@ -2,6 +2,7 @@
 &dom{Min..Max} = X :- include(X), type(X,T), numeric(T,"int"), range(T,Min,Max), Min != #inf, Max != #sup.
 &sum{Min} <= X     :- include(X), type(X,T), numeric(T,"int"), range(T,Min,#sup), Min != #inf.
 &sum{Max} >= X     :- include(X), type(X,T), numeric(T,"int"), range(T,#inf,Max), Max != #sup.
+&sum{X} = X        :- include(X), type(X,T), numeric(T,"int"), not range(T,_,_).
 
 &dom{Min..Max} = X :- include(X), type(X,T), discrete(T,"int"),
                      Min = #min { V: domain(T,V) },
