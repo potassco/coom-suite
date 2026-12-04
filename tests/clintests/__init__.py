@@ -19,7 +19,7 @@ def NumModels(n: int) -> Test:
     return Assert(Exact(n), True_())
 
 
-def StableModels(*args: set[Symbol | str]) -> Test:
+def StableModels(*args: set[Symbol | str], solver: str = "clingo") -> Test:
     """
     clintest.Test for checking that a program has a certain set of stable models.
 
@@ -28,8 +28,9 @@ def StableModels(*args: set[Symbol | str]) -> Test:
 
     Args:
         args: The set of stable models as a set of sets of strings or clingo symbols
+        solver: The solver with which the test is run
     """
-    return And(NumModels(len(args)), *(Assert(Exact(1), EqualsTheory(a)) for a in args))
+    return And(NumModels(len(args)), *(Assert(Exact(1), EqualsTheory(a, solver=solver)) for a in args))
 
 
 def OptimalModel(model: set[Symbol | str], solver: str = "clingo") -> Test:
@@ -41,9 +42,9 @@ def OptimalModel(model: set[Symbol | str], solver: str = "clingo") -> Test:
         solver: The solver with which the test is run
     """
     if solver in ["flingo", "clingcon"]:
-        return Assert(Last(), EqualsTheory(model))  # flingo does not return when a model is optimal
+        return Assert(Last(), EqualsTheory(model, solver=solver))  # flingo does not return when a model is optimal
         # same for clingcon?
-    return Assert(All(), Implies(Optimal(), EqualsTheory(model)))
+    return Assert(All(), Implies(Optimal(), EqualsTheory(model, solver=solver)))
 
 
 def Supersets(*args: set[Symbol | str]) -> Test:
@@ -61,14 +62,20 @@ class EqualsTheory(Equals):
         symbol (Symbol): A clingo symbol.
     """  # noqa: E501
 
-    def __init__(self, symbols: set[Symbol | str]) -> None:  # noqa: D107
+    def __init__(self, symbols: set[Symbol | str], solver: str = "clingo") -> None:  # noqa: D107
         super().__init__(symbols)
         self.__symbols = self._Equals__symbols  # type: ignore
+        self.solver = solver
 
     def holds_for(self, model: Model) -> bool:
         """
         Return whether this assertions holds for `model`.
         """
-        return self.__symbols == {
-            s for s in model.symbols(shown=True, theory=True) if s.name not in ["__csp", "__def", "__csp_cost", "__lpx"]
-        }
+        if self.solver == "clingo":
+            return super().holds_for(model)
+        else:
+            return self.__symbols == {
+                s
+                for s in model.symbols(shown=True, theory=True)
+                if s.name not in ["__csp", "__def", "__csp_cost", "__lpx"]
+            }

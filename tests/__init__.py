@@ -38,7 +38,13 @@ def unpack_test(test_name: str, tests: dict[str, Any], solver: str = "clingo") -
     test_dict = tests[test_name]
     facts = test_dict.get("facts", None)
     file = test_dict.get("file", f"{test_name}.lp") if facts is None else None
-    test = test_dict.get("ftest", test_dict["test"]) if solver == "flingo" else test_dict["test"]
+    if "test_factory" in test_dict:
+        models = test_dict["models"]
+        if isinstance(models, set):
+            models = (models,)
+        test = test_dict["test_factory"](*models, solver=solver)
+    else:
+        test = test_dict["test"]
     test_with_name = Record(Context(test, str_=lambda test: f"{test_name} \n solver: {solver} \n\n {test!s}"))
     return test_with_name, facts, file
 

@@ -14,7 +14,8 @@ from . import TEST_EMPTY, TEST_UNSAT, OptimalModel, StableModels
 TESTS_SOLVE: dict[str, dict[str, Any]] = {
     "empty": {"test": TEST_EMPTY, "facts": ""},
     "optional_part": {
-        "test": StableModels({'include("root.a[0]")'}, set()),
+        "test_factory": StableModels,
+        "models": ({'include("root.a[0]")'}, set()),
         "facts": """
             type("root","product").
             type("root.a[0]","A").
@@ -24,22 +25,28 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
             part("A").""",
     },
     "mandatory_part": {
-        "test": StableModels({'include("root.a[0]")'}),
+        "test_factory": StableModels,
+        "models": ({'include("root.a[0]")'}),
     },
     "part_with_cardinality": {
-        "test": StableModels({'include("root.a[0]")'}, {'include("root.a[0]")', 'include("root.a[1]")'}),
+        "test_factory": StableModels,
+        "models": ({'include("root.a[0]")'}, {'include("root.a[0]")', 'include("root.a[1]")'}),
     },
     "optional_part_with_subpart": {
-        "test": StableModels(set(), {'include("root.a[0]")', 'include("root.a[0].b[0]")'}),
+        "test_factory": StableModels,
+        "models": (set(), {'include("root.a[0]")', 'include("root.a[0].b[0]")'}),
     },
     "simple_discrete_str": {
-        "test": StableModels({'value("root.a[0]","A1")'}, {'value("root.a[0]","A2")'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.a[0]","A1")'}, {'value("root.a[0]","A2")'}),
     },
     "optional_discrete_str": {
-        "test": StableModels(set(), {'value("root.a[0]","A1")'}, {'value("root.a[0]","A2")'}),
+        "test_factory": StableModels,
+        "models": (set(), {'value("root.a[0]","A1")'}, {'value("root.a[0]","A2")'}),
     },
     "multiple_discrete_str": {
-        "test": StableModels(
+        "test_factory": StableModels,
+        "models": (
             {'value("root.a[0]","A1")', 'value("root.a[1]","A1")'},
             {'value("root.a[0]","A1")', 'value("root.a[1]","A2")'},
             {'value("root.a[0]","A2")', 'value("root.a[1]","A1")'},
@@ -47,13 +54,16 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
         ),
     },
     "simple_discrete_int": {
-        "test": StableModels({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
     },
     "optional_discrete_int": {
-        "test": StableModels(set(), {'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
+        "test_factory": StableModels,
+        "models": (set(), {'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
     },
     "multiple_discrete_int": {
-        "test": StableModels(
+        "test_factory": StableModels,
+        "models": (
             {'value("root.a[0]",1)', 'value("root.a[1]",1)'},
             {'value("root.a[0]",1)', 'value("root.a[1]",2)'},
             {'value("root.a[0]",2)', 'value("root.a[1]",1)'},
@@ -61,13 +71,16 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
         ),
     },
     "simple_discrete_float": {
-        "test": StableModels({'value("root.a[0]","1.4")'}, {'value("root.a[0]","2.5")'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.a[0]","1.4")'}, {'value("root.a[0]","2.5")'}),
     },
     "optional_discrete_float": {
-        "test": StableModels(set(), {'value("root.a[0]","1.4")'}, {'value("root.a[0]","2.5")'}),
+        "test_factory": StableModels,
+        "models": (set(), {'value("root.a[0]","1.4")'}, {'value("root.a[0]","2.5")'}),
     },
     "multiple_discrete_float": {
-        "test": StableModels(
+        "test_factory": StableModels,
+        "models": (
             {'value("root.a[0]","1.4")', 'value("root.a[1]","1.4")'},
             {'value("root.a[0]","1.4")', 'value("root.a[1]","2.5")'},
             {'value("root.a[0]","2.5")', 'value("root.a[1]","1.4")'},
@@ -75,13 +88,16 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
         ),
     },
     "simple_numeric_int": {
-        "test": StableModels({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
     },
     "optional_numeric_int": {
-        "test": StableModels(set(), {'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
+        "test_factory": StableModels,
+        "models": (set(), {'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
     },
     "multiple_numeric_int": {
-        "test": StableModels(
+        "test_factory": StableModels,
+        "models": (
             {'value("root.a[0]",1)', 'value("root.a[1]",1)'},
             {'value("root.a[0]",1)', 'value("root.a[1]",2)'},
             {'value("root.a[0]",2)', 'value("root.a[1]",1)'},
@@ -89,13 +105,16 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
         ),
     },
     "unbounded_numeric_int": {
-        "test": StableModels({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
     },
     "unbounded_numeric_int_below": {
-        "test": StableModels({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
     },
     "unbounded_numeric_int_above": {
-        "test": StableModels({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
     },
     "eq_sat": {
         "test": TEST_EMPTY,
@@ -277,7 +296,8 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
             unary("!x","!","x").""",
     },
     "table_discrete": {
-        "test": StableModels(
+        "test_factory": StableModels,
+        "models": (
             {'value("root.x[0]","A1")', 'value("root.y[0]","A2")'},
             {'value("root.x[0]","A1")', 'value("root.y[0]","A3")'},
             {'value("root.x[0]","A2")', 'value("root.y[0]","A1")'},
@@ -285,7 +305,8 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
         ),
     },
     "table_integer": {
-        "test": StableModels(
+        "test_factory": StableModels,
+        "models": (
             {'value("root.x[0]",1)', 'value("root.y[0]",2)'},
             {'value("root.x[0]",1)', 'value("root.y[0]",3)'},
             {'value("root.x[0]",2)', 'value("root.y[0]",1)'},
@@ -293,7 +314,8 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
         ),
     },
     "table_mixed": {
-        "test": StableModels(
+        "test_factory": StableModels,
+        "models": (
             {'value("root.x[0]","A1")', 'value("root.y[0]",2)'},
             {'value("root.x[0]","A1")', 'value("root.y[0]",3)'},
             {'value("root.x[0]","A2")', 'value("root.y[0]",1)'},
@@ -301,14 +323,16 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
         ),
     },
     "table_wildcard": {
-        "test": StableModels(
+        "test_factory": StableModels,
+        "models": (
             {'value("root.x[0]","A1")', 'value("root.y[0]","A1")'},
             {'value("root.x[0]","A2")', 'value("root.y[0]","A1")'},
             {'value("root.x[0]","A2")', 'value("root.y[0]","A2")'},
         ),
     },
     "table_undef": {
-        "test": StableModels({'value("root.x[0]","A1")'}, {'value("root.x[0]","A2")'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.x[0]","A1")'}, {'value("root.x[0]","A2")'}),
     },
     "table_undef2": {
         "test": TEST_EMPTY,
@@ -480,52 +504,57 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
             constant("6","int").""",
     },
     "count": {
-        "test": StableModels({'include("root.x[0]")', 'include("root.x[1]")'}),
+        "test_factory": StableModels,
+        "models": ({'include("root.x[0]")', 'include("root.x[1]")'}),
     },
     "sum": {
-        "test": StableModels(
-            {'value("root.x[0]",1)', 'value("root.x[1]",2)'}, {'value("root.x[0]",2)', 'value("root.x[1]",1)'}
-        ),
+        "test_factory": StableModels,
+        "models": ({'value("root.x[0]",1)', 'value("root.x[1]",2)'}, {'value("root.x[0]",2)', 'value("root.x[1]",1)'}),
     },
     "min": {
-        "test": StableModels(
+        "test_factory": StableModels,
+        "models": (
             {'value("root.x[0]",4)', 'value("root.x[1]",3)'},
             {'value("root.x[0]",3)', 'value("root.x[1]",3)'},
             {'value("root.x[0]",3)', 'value("root.x[1]",4)'},
         ),
     },
     "max": {
-        "test": StableModels({'value("root.x[0]",3)', 'value("root.x[1]",3)'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.x[0]",3)', 'value("root.x[1]",3)'}),
     },
-    "simple_default": {"test": StableModels({'value("root.color[0]","White")'})},
+    "simple_default": {"test_factory": StableModels, "models": ({'value("root.color[0]","White")'})},
     "simple_default_user": {
-        "test": StableModels({'value("root.color[0]","Black")'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.color[0]","Black")'}),
     },
     "simple_default_include": {
-        "test": StableModels(set(), {'include("root.bike[0]")', 'value("root.bike[0].color[0]","White")'}),
+        "test_factory": StableModels,
+        "models": (set(), {'include("root.bike[0]")', 'value("root.bike[0].color[0]","White")'}),
     },
     "minimize": {
-        "test": OptimalModel({'value("root.totalWeight[0]",1)'}),
-        # "ftest": OptimalModel({'value("root.totalWeight[0]",1)'}, flingo=True),
+        "test_factory": OptimalModel,
+        "models": ({'value("root.totalWeight[0]",1)'}),
     },
     "maximize": {
-        "test": OptimalModel({'value("root.totalOutput[0]",10)'}),
-        # "ftest": OptimalModel({'value("root.totalOutput[0]",10)'}, flingo=True),
+        "test_factory": OptimalModel,
+        "models": ({'value("root.totalOutput[0]",10)'}),
     },
     "minimize_priority": {
-        "test": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",0) '}),
-        # "ftest": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",0) '}, flingo=True),
+        "test_factory": OptimalModel,
+        "models": ({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",0) '}),
     },
     "maximize_priority": {
-        "test": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",10)'}),
-        # "ftest": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",10) '}, flingo=True),
+        "test_factory": OptimalModel,
+        "models": ({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",10)'}),
     },
     "minimize_maximize_function": {
-        "test": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",10)'}),
-        # "ftest": OptimalModel({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",10)'}, flingo=True),
+        "test_factory": OptimalModel,
+        "models": ({'include("root.bags[0]")', 'value("root.bags[0].volume[0]",10)'}),
     },
     "maximize_minimize_function": {
-        "test": OptimalModel(
+        "test_factory": OptimalModel,
+        "models": (
             {
                 'include("root.bags[0]")',
                 'include("root.bags[1]")',
@@ -533,55 +562,62 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
                 'value("root.bags[1].volume[0]",10)',
             }
         ),
-        # "ftest": OptimalModel(
-        #     {
-        #         'include("root.bags[0]")',
-        #         'include("root.bags[1]")',
-        #         'value("root.bags[0].volume[0]",10)',
-        #         'value("root.bags[1].volume[0]",10)',
-        #     },
-        #     flingo=True,
-        # ),
     },
-    "add_part": {"test": StableModels({'include("root.a[0]")'})},
+    "add_part": {"test_factory": StableModels, "models": ({'include("root.a[0]")'})},
     "add_attribute": {
-        "test": StableModels({'value("root.basket[0]","White")'}, {'value("root.basket[0]","Black")'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.basket[0]","White")'}, {'value("root.basket[0]","Black")'}),
     },
     "set_value_discrete_str": {
-        "test": StableModels({'value("root.a[0]","A1")'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.a[0]","A1")'}),
     },
     "set_value_discrete_int": {
-        "test": StableModels({'value("root.a[0]",1)'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.a[0]",1)'}),
     },
     "set_value_discrete_float": {
-        "test": StableModels({'value("root.a[0]","3.14")'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.a[0]","3.14")'}),
     },
     "set_value_numeric_int": {
-        "test": StableModels({'value("root.a[0]",1)'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.a[0]",1)'}),
     },
     "set_value_numeric_float": {
-        "test": StableModels({'value("root.a[0]","1.3")'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.a[0]","1.3")'}),
     },
     "add_invalid_variable": {
-        "test": StableModels(set()),
+        "test_factory": StableModels,
+        "models": (set()),
         "facts": """
         user_include("root.basket[0]").""",
     },
-    "set_invalid_variable": {"test": StableModels(set()), "facts": """user_value("root.color[0]","Yellow")."""},
+    "set_invalid_variable": {
+        "test_factory": StableModels,
+        "models": (set()),
+        "facts": """user_value("root.color[0]","Yellow").""",
+    },
     "set_invalid_type": {
-        "test": StableModels(set(), {'include("root.basket[0]")'}),
+        "test_factory": StableModels,
+        "models": (set(), {'include("root.basket[0]")'}),
     },
     "set_invalid_value_discrete_str": {
-        "test": StableModels({'value("root.color[0]","Red")'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.color[0]","Red")'}),
     },
     "set_invalid_value_discrete_int": {
-        "test": StableModels({'value("root.size[0]",10)'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.size[0]",10)'}),
     },
     "set_invalid_value_numeric_int": {
-        "test": StableModels({'value("root.size[0]",1)'}, {'value("root.size[0]",2)'}, {'value("root.size[0]",3)'}),
+        "test_factory": StableModels,
+        "models": ({'value("root.size[0]",1)'}, {'value("root.size[0]",2)'}, {'value("root.size[0]",3)'}),
     },
     "set_invalid_value_numeric_float": {
-        "test": StableModels(
+        "test_factory": StableModels,
+        "models": (
             {'value("root.size[0]","1.0")'},
             {'value("root.size[0]","1.1")'},
             {'value("root.size[0]","1.2")'},
