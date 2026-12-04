@@ -76,8 +76,8 @@ constraint((4,"_constant_5<count(root.bags.pockets)"),"boolean").
 constraint((5,"!count(root.bags[0])=_constant_1||_constant_2<=count(root.bags[0].pockets)"),"boolean").
 constraint((6,"!count(root.bags[0])=_constant_1||_constant_2<=count(root.bags[0].closures)"),"boolean").
 unary("!count(root.bags[0])=_constant_1","!","count(root.bags[0])=_constant_1").
-binary("_constant_2<=count(root.bags[0].closures)","_constant_F2","<=","count(root.bags[0].closures)").
-binary("_constant_2<=count(root.bags[0].pockets)","_constant_F2","<=","count(root.bags[0].pockets)").
+binary("_constant_2<=count(root.bags[0].closures)","_constant_2","<=","count(root.bags[0].closures)").
+binary("_constant_2<=count(root.bags[0].pockets)","_constant_2","<=","count(root.bags[0].pockets)").
 binary("_constant_5<count(root.bags.pockets)","_constant_5","<","count(root.bags.pockets)").
 binary("root.totalVolume[0]=sum(root.bags.size.volume)","root.totalVolume[0]","=","sum(root.bags.size.volume)").
 binary("root.bags[0].color[0]=Green","root.bags[0].color[0]","=","Green").

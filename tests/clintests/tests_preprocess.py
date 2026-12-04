@@ -178,7 +178,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'column(("Wheel","root.wheel[0]"),0,0,"root.wheel[0]")',
             }
         ),
-        "program": """
+        "facts": """
             coom_structure("product").
             coom_feature("product","wheel","Wheel",1,1).
             coom_enumeration("Wheel").
@@ -222,7 +222,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
     },
     "require_undef": {
         "test": StableModels({'constant("Silver","str")', 'part("product")', 'type("root","product")'}),
-        "program": """
+        "facts": """
             coom_structure("product").
 
             coom_behavior(("product",0)).
@@ -367,7 +367,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
     "conditional_require": {
         "test": StableModels(
             {
-                'constant("True","bool")',
+                'constant("True","str")',
                 'constant("Small","str")',
                 'discrete("Wheel","str")',
                 'discrete("Bool","str")',
@@ -1599,9 +1599,9 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'incremental("function","sum(root.bags.size.volume)",("sum(root.bags.size.volume)","sum","root.bags.size.volume"))',
                 'incremental("function","count(root.bags.pockets)",("count(root.bags.pockets)","count","root.bags.pockets"))',
                 'incremental("binary","root.totalVolume[0]=sum(root.bags.size.volume)",("root.totalVolume[0]=sum(root.bags.size.volume)","root.totalVolume[0]","=","sum(root.bags.size.volume)"))',
-                'incremental("binary","5<count(root.bags.pockets)",("5<count(root.bags.pockets)","5","<","count(root.bags.pockets)"))',
+                'incremental("binary","_constant_5<count(root.bags.pockets)",("_constant_5<count(root.bags.pockets)","_constant_5","<","count(root.bags.pockets)"))',
                 'incremental("constraint","root.totalVolume[0]=sum(root.bags.size.volume)",((0,"root.totalVolume[0]=sum(root.bags.size.volume)"),"boolean"))',
-                'incremental("constraint","5<count(root.bags.pockets)",((4,"5<count(root.bags.pockets)"),"boolean"))',
+                'incremental("constraint","_constant_5<count(root.bags.pockets)",((4,"_constant_5<count(root.bags.pockets)"),"boolean"))',
                 'obj_bound("root",0)',
                 'obj_bound("root.color[0]",0)',
                 'obj_bound("root.requestedVolume[0]",0)',

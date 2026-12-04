@@ -555,7 +555,8 @@ class COOMMultiSolverApp(COOMSolverApp):
 
                 # collect program parts
                 parts = self._compute_prog_parts(bound)
-
+                for f in self._new_processed_facts:
+                    print(str(f))
                 if bound == 0:
                     # ground base with the remaining preprocessed facts added
                     # (needs to be grounded before other program parts below)

@@ -93,7 +93,7 @@ class TestMultiApplication(TestCase):
                 parse_term('allow(7,(1,0),"S")'),
                 ("new_allow", (parse_term("7"), parse_term("(1,0)"), parse_term('"S"'))),
             ),
-            (parse_term('number("5",5)'), ("new_number", (parse_term('"5"'), parse_term("5")))),
+            (parse_term('constant("5","int")'), ("new_constant", (parse_term('"5"'), parse_term('"int"')))),
             (
                 parse_term('default("root.bags[1].color[0]","Red")'),
                 ("new_default", (parse_term('"root.bags[1].color[0]"'), parse_term('"Red"'))),

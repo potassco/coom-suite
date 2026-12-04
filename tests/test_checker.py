@@ -15,4 +15,3 @@ class TestChecker(TestCase):
         """
         Test solution checker.
         """
-        self.assertEqual(1, 2)

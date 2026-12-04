@@ -1,6 +1,5 @@
 #program new_constant(c,ct).
 constant(c,ct).
 value(c,c) :- ct = "str".
-value(c,N) :- ct = "int", N = @convert_int(c).
-value(c,c) :- ct = "float".
+value(c,@convert_constant(c,ct)) :- ct = ("int";"float").
 defined(c).
