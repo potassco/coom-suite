@@ -13,8 +13,10 @@ dependencies = [
     "flingo",
     "clingcon",
     "clingo-lpx",
-    "clinguin>=2.6.1"
+    "clinguin>=2.6.1",
+    "constraint-handler @ git+https://github.com/potassco/constraint-handler.git@v0.0.12"
 ]
+
 license-files = ["LICENSE"]
 dynamic = ["version"]
 readme = "README.md"

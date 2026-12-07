@@ -6,6 +6,7 @@ import textwrap
 from collections.abc import Callable, Sequence
 from typing import Any
 
+import constraint_handler
 from clingcon import ClingconTheory
 from clingo import Control, Model, Symbol
 from clingo.application import Application, ApplicationOptions, Flag
@@ -185,6 +186,12 @@ class COOMSolverApp(Application):
             control.load(f)
 
         if self._options["solver"] == "clingo":
+            control.load(encoding)
+            control.load(show)
+            control.ground()
+            control.solve()
+        elif self._options["solver"] == "constraint-handler":
+            constraint_handler.add_to_control(control)
             control.load(encoding)
             control.load(show)
             control.ground()

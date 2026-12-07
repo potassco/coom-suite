@@ -13,7 +13,7 @@ from .utils.logging import get_logger
 
 log = get_logger("main")
 
-SOLVERS = ["clingo", "flingo", "clingcon", "clingolpx"]
+SOLVERS = ["clingo", "flingo", "clingcon", "clingolpx", "constraint-handler"]
 
 
 def write_facts(facts: str, outfile: str) -> None:  # nocoverage
