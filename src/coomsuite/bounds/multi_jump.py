@@ -35,7 +35,7 @@ class COOMMultiSolverAppJump(COOMMultiSolverApp):
 
     def __init__(
         self,
-        serialized_facts: str,
+        serialized_facts: list[str],
         algorithm: str = "linear",
         initial_bound: int = 0,
         step: int | None = 1,

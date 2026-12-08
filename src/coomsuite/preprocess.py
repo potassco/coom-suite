@@ -13,7 +13,7 @@ log = get_logger("main")
 
 
 def preprocess(
-    serialized_facts: str | None = None,
+    serialized_facts: list[str] | None = None,
     input_file: str | None = None,
     max_bound: int = 0,
     multishot: bool = False,
@@ -27,9 +27,10 @@ def preprocess(
     """
     # input_files = files
     ctl = Control(["-c", f"max_bound={max_bound}"], message_limit=0)
-    symbol_facts = get_symbols(serialized_facts, input_file)
-    add_facts_backend(ctl, symbol_facts)
-
+    if serialized_facts:
+        add_facts_backend(ctl, get_symbols(serialized_facts))
+    if input_file:
+        ctl.load(input_file)
     enable_python()
     if object_bounds:
         encoding = "preprocess-multishot-jump.lp"
@@ -44,14 +45,17 @@ def preprocess(
         return handle.model().symbols(shown=True)
 
 
-def check_user_input(facts: list[Symbol]) -> None:
+def check_user_input(facts: list[Symbol] | None = None, input_file: str | None = None) -> None:
     """
     Check if the user input is valid and returns a clingo.SolveResult.
     """
     ctl = Control(message_limit=0)
     enable_python()
     ctl.load(get_encoding("user-check.lp"))
-    add_facts_backend(ctl, facts)
+    if facts:
+        add_facts_backend(ctl, facts)
+    if input_file:
+        ctl.load(input_file)
     ctl.ground()
     with ctl.solve(yield_=True) as handle:
         warnings = [_parse_user_input_warnings(s) for s in handle.model().symbols(shown=True)]

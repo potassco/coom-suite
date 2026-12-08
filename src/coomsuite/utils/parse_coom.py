@@ -42,14 +42,14 @@ class ASPUserInputVisitor(UserInputVisitor):
         value = ctx.formula_atom().getText()
         is_str = ctx.formula_atom().path() is not None
         if is_str:
-            self.output_asp.append(f'user_value("root.{path}","{value}").')
+            self.output_asp.append(f'user_value("root.{path}","{value}")')
         else:
-            self.output_asp.append(f'user_value("root.{path}",{value}).')
+            self.output_asp.append(f'user_value("root.{path}",{value})')
         super().visitSet_value(ctx)
 
     def visitAdd_instance(self, ctx: UserInputParser.Add_instanceContext):
         path = self.context + ctx.path().getText()
-        self.output_asp.append(f'user_include("root.{path}").')
+        self.output_asp.append(f'user_include("root.{path}")')
         super().visitAdd_instance(ctx)
 
 
@@ -83,20 +83,20 @@ class ASPModelVisitor(ModelVisitor):
         return value
 
     def visitProduct(self, ctx: ModelParser.ProductContext):
-        self.output_asp.append(f'structure("{self.root_name}").')
+        self.output_asp.append(f'structure("{self.root_name}")')
         super().visitProduct(ctx)
 
     def visitStructure(self, ctx: ModelParser.StructureContext):
         self.structure_name = ctx.name().getText()
         self.output_asp.append("")
-        self.output_asp.append(f'structure("{self.structure_name}").')
+        self.output_asp.append(f'structure("{self.structure_name}")')
         super().visitStructure(ctx)
         self.structure_name = self.root_name
 
     def visitEnumeration(self, ctx: ModelParser.EnumerationContext):
         self.parent_enum = ctx
         self.output_asp.append("")
-        self.output_asp.append(f'enumeration("{ctx.name().getText()}").')
+        self.output_asp.append(f'enumeration("{ctx.name().getText()}")')
         super().visitEnumeration(ctx)
         self.parent_enum = None
 
@@ -128,19 +128,19 @@ class ASPModelVisitor(ModelVisitor):
             if cardinality.max_ is not None:
                 c_max = cardinality.max_.text.replace("x", "").replace("*", "#sup")
 
-        self.output_asp.append(f'feature("{self.structure_name}","{feature_name}","{type_name}",{c_min},{c_max}).')
+        self.output_asp.append(f'feature("{self.structure_name}","{feature_name}","{type_name}",{c_min},{c_max})')
         if type_name == "num":
             num: ModelParser.Number_defContext = field.number_def()
             if num.fraction() is not None:
                 precision = str(num.fraction().HASHES()).count("#")
-                self.output_asp.append(f'precision("{self.structure_name}","{feature_name}",{precision}).')
+                self.output_asp.append(f'precision("{self.structure_name}","{feature_name}",{precision})')
             if num.unit() is not None:
                 unit = str(num.unit().NAME())
-                self.output_asp.append(f'unit("{self.structure_name}","{feature_name}","{unit}").')
+                self.output_asp.append(f'unit("{self.structure_name}","{feature_name}","{unit}")')
             if num.min_ is not None or num.max_ is not None:
                 r_min = "#inf" if num.min_.getText() == "-\u221e" else num.min_.getText()  # negative infinity symbol
                 r_max = "#sup" if num.max_.getText() == "\u221e" else num.max_.getText()  # infinity symbol
-                self.output_asp.append(f'range("{self.structure_name}","{feature_name}",{r_min},{r_max}).')
+                self.output_asp.append(f'range("{self.structure_name}","{feature_name}",{r_min},{r_max})')
 
     def visitAttribute(self, ctx: ModelParser.AttributeContext):
         # if self.parent_enum is None:
@@ -154,7 +154,7 @@ class ASPModelVisitor(ModelVisitor):
         else:
             field_type = "str"
         field_name = field.fieldName.getText()
-        self.output_asp.append(f'attribute("{parent_name}","{field_name}","{field_type}").')
+        self.output_asp.append(f'attribute("{parent_name}","{field_name}","{field_type}")')
         super().visitAttribute(ctx)
 
     def visitOption(self, ctx: ModelParser.OptionContext):
@@ -162,7 +162,7 @@ class ASPModelVisitor(ModelVisitor):
         #     raise ValueError("illegal option")
         parent_name = self.parent_enum.name().getText()
         option_name = self._prepare_value(ctx.name().getText())
-        self.output_asp.append(f'option("{parent_name}", "{option_name}").')
+        self.output_asp.append(f'option("{parent_name}", "{option_name}")')
 
         constant: ModelParser.ConstantContext = ctx.constant()
         if constant != []:
@@ -176,38 +176,36 @@ class ASPModelVisitor(ModelVisitor):
                         option_value = f'"{option_value}"'
                 elif c.name() is not None:
                     option_value = f'"{self._prepare_value(c.name().getText())}"'
-                self.output_asp.append(
-                    f'attribute_value("{parent_name}","{option_name}","{attr_name}",{option_value}).'
-                )
+                self.output_asp.append(f'attribute_value("{parent_name}","{option_name}","{attr_name}",{option_value})')
 
     def visitConditioned(self, ctx: ModelParser.ConditionedContext):
         self.condition_idx = 0
         if ctx.interaction() is None:
             self.output_asp.append("")
-            self.output_asp.append(f"behavior({self.constraint_idx}).")
-            self.output_asp.append(f'context({self.constraint_idx},"{self.context}").')
+            self.output_asp.append(f"behavior({self.constraint_idx})")
+            self.output_asp.append(f'context({self.constraint_idx},"{self.context}")')
             super().visitConditioned(ctx)
             self.constraint_idx += 1
 
     def visitExplanation(self, ctx: ModelParser.ExplanationContext):
-        self.output_asp.append(f"explanation({self.constraint_idx},{ctx.name().getText()}).")
+        self.output_asp.append(f"explanation({self.constraint_idx},{ctx.name().getText()})")
         return super().visitExplanation(ctx)
 
     def visitAssign_default(self, ctx: ModelParser.Assign_defaultContext):
         path = ctx.path().getText()
         formula = ctx.formula().getText()
-        self.output_asp.append(f'default({self.constraint_idx},"{path}","{formula}").')
+        self.output_asp.append(f'default({self.constraint_idx},"{path}","{formula}")')
         super().visitAssign_default(ctx)
 
     def visitAssign_imply(self, ctx: ModelParser.Assign_implyContext):
         path = ctx.path().getText()
         formula = ctx.formula().getText()
-        self.output_asp.append(f'imply({self.constraint_idx},"{path}","{formula}").')
+        self.output_asp.append(f'imply({self.constraint_idx},"{path}","{formula}")')
         super().visitAssign_imply(ctx)
 
     def visitCombinations(self, ctx: ModelParser.CombinationsContext):
         for i, f in enumerate(ctx.formula()):
-            self.output_asp.append(f'combinations({self.constraint_idx},{i},"{f.getText()}").')
+            self.output_asp.append(f'combinations({self.constraint_idx},{i},"{f.getText()}")')
         super().visitCombinations(ctx)
         self.row_idx = 0
 
@@ -222,7 +220,7 @@ class ASPModelVisitor(ModelVisitor):
                 if v == "-*-":  # Wildcard operator for combinations table
                     continue
                 self.output_asp.append(
-                    f'{row_type}({self.constraint_idx},({col_idx},{self.row_idx}),"{self._prepare_value(v)}").'
+                    f'{row_type}({self.constraint_idx},({col_idx},{self.row_idx}),"{self._prepare_value(v)}")'
                 )
         self.is_table = True
         super().visitCombination_row(ctx)
@@ -232,14 +230,14 @@ class ASPModelVisitor(ModelVisitor):
     def visitPrecondition(self, ctx: ModelParser.PreconditionContext):
         condition = self._prepare_value(ctx.condition().getText())
         condition = f'"{condition}"'
-        self.output_asp.append(f"condition({self.constraint_idx},{self.condition_idx},{condition}).")
+        self.output_asp.append(f"condition({self.constraint_idx},{self.condition_idx},{condition})")
         self.condition_idx += 1
         super().visitPrecondition(ctx)
 
     def visitRequire(self, ctx: ModelParser.RequireContext):
         condition = self._prepare_value(ctx.condition().getText())
         condition = f'"{condition}"'
-        self.output_asp.append(f"require({self.constraint_idx},{condition}).")
+        self.output_asp.append(f"require({self.constraint_idx},{condition})")
         super().visitRequire(ctx)
 
     def visitCondition_or(self, ctx: ModelParser.Condition_orContext):
@@ -248,7 +246,7 @@ class ASPModelVisitor(ModelVisitor):
             left = cond_and[i].getText()
             right = "||".join([self._prepare_value(a.getText()) for a in cond_and[i + 1 :]])
             complete = self._prepare_value(left) + "||" + right
-            self.output_asp.append(f'binary("{complete}","{left}","||","{right}").')
+            self.output_asp.append(f'binary("{complete}","{left}","||","{right}")')
         super().visitCondition_or(ctx)
 
     def visitCondition_and(self, ctx: ModelParser.Condition_andContext):
@@ -257,17 +255,17 @@ class ASPModelVisitor(ModelVisitor):
             left = cond_not[i].getText()
             right = "&&".join([self._prepare_value(a.getText()) for a in cond_not[i + 1 :]])
             complete = self._prepare_value(left) + "&&" + right
-            self.output_asp.append(f'binary("{complete}","{left}","&&","{right}").')
+            self.output_asp.append(f'binary("{complete}","{left}","&&","{right}")')
         super().visitCondition_and(ctx)
 
     def visitCondition_not(self, ctx: ModelParser.Condition_notContext):
         complete = ctx.getText()
         if ctx.condition_not() is not None:
             negated = self._prepare_value(ctx.condition_not().getText())
-            self.output_asp.append(f'unary("{complete}","!","{negated}").')
+            self.output_asp.append(f'unary("{complete}","!","{negated}")')
         elif ctx.condition() is not None:
             in_brackets = self._prepare_value(ctx.condition().getText())
-            self.output_asp.append(f'unary("{complete}","()","{in_brackets}").')
+            self.output_asp.append(f'unary("{complete}","()","{in_brackets}")')
         super().visitCondition_not(ctx)
 
     def visitCondition_compare(self, ctx: ModelParser.Condition_compareContext):
@@ -280,7 +278,7 @@ class ASPModelVisitor(ModelVisitor):
             right = self._prepare_value(p.formula().getText())
             compare = p.compare().getText()
             complete = left + compare + right
-            self.output_asp.append(f'binary("{complete}","{left}","{compare}","{right}").')
+            self.output_asp.append(f'binary("{complete}","{left}","{compare}","{right}")')
             left = right
 
             # # For multiple comparisons rewrite as propositional formulas connected by &&
@@ -289,14 +287,14 @@ class ASPModelVisitor(ModelVisitor):
             # )
             # if right_prop != "":
             #     complete_prop = complete + "&&" + right_prop
-            #     self.output_asp.append(f'binary("{complete_prop}","{complete}","&&","{right_prop}").')
+            #     self.output_asp.append(f'binary("{complete_prop}","{complete}","&&","{right_prop}")')
         super().visitCondition_compare(ctx)
 
     def visitOptimize(self, ctx: ModelParser.OptimizeContext):
         priority = 0
         if ctx.priority:
             priority = int(ctx.priority.text)
-        self.output_asp.append(f'{ctx.op.text}({self.constraint_idx},{priority},"{ctx.formula().getText()}").')
+        self.output_asp.append(f'{ctx.op.text}({self.constraint_idx},{priority},"{ctx.formula().getText()}")')
         return super().visitOptimize(ctx)
 
     def visitFormula_add(self, ctx: ModelParser.Formula_addContext):
@@ -305,7 +303,7 @@ class ASPModelVisitor(ModelVisitor):
             left = self._prepare_value(form_sub[i].getText())
             right = "+".join([self._prepare_value(a.getText()) for a in form_sub[i + 1 :]])
             complete = left + "+" + right
-            self.output_asp.append(f'binary("{complete}","{left}","+","{right}").')
+            self.output_asp.append(f'binary("{complete}","{left}","+","{right}")')
         super().visitFormula_add(ctx)
 
     def visitFormula_sub(self, ctx: ModelParser.Formula_subContext):
@@ -314,7 +312,7 @@ class ASPModelVisitor(ModelVisitor):
             left = self._prepare_value(form_mul[i].getText())
             right = "-".join([self._prepare_value(a.getText()) for a in form_mul[i + 1 :]])
             complete = left + "-" + right
-            self.output_asp.append(f'binary("{complete}","{left}","-","{right}").')
+            self.output_asp.append(f'binary("{complete}","{left}","-","{right}")')
         super().visitFormula_sub(ctx)
 
     def visitFormula_mul(self, ctx: ModelParser.Formula_mulContext):
@@ -323,7 +321,7 @@ class ASPModelVisitor(ModelVisitor):
             left = self._prepare_value(form_div[i].getText())
             right = "*".join([self._prepare_value(a.getText()) for a in form_div[i + 1 :]])
             complete = left + "*" + right
-            self.output_asp.append(f'binary("{complete}","{left}","*","{right}").')
+            self.output_asp.append(f'binary("{complete}","{left}","*","{right}")')
         super().visitFormula_mul(ctx)
 
     def visitFormula_div(self, ctx: ModelParser.Formula_divContext):
@@ -332,7 +330,7 @@ class ASPModelVisitor(ModelVisitor):
             left = self._prepare_value(form_pow[i].getText())
             right = "/".join([self._prepare_value(a.getText()) for a in form_pow[i + 1 :]])
             complete = left + "/" + right
-            self.output_asp.append(f'binary("{complete}","{left}","/","{right}").')
+            self.output_asp.append(f'binary("{complete}","{left}","/","{right}")')
         super().visitFormula_div(ctx)
 
     def visitFormula_pow(self, ctx: ModelParser.Formula_powContext):
@@ -341,7 +339,7 @@ class ASPModelVisitor(ModelVisitor):
             left = self._prepare_value(form_sign[i].getText())
             right = "^".join([self._prepare_value(a.getText()) for a in form_sign[i + 1 :]])
             complete = left + "^" + right
-            self.output_asp.append(f'binary("{complete}","{left}","^","{right}").')
+            self.output_asp.append(f'binary("{complete}","{left}","^","{right}")')
         super().visitFormula_pow(ctx)
 
     def visitFormula_sign(self, ctx: ModelParser.Formula_signContext):
@@ -349,21 +347,21 @@ class ASPModelVisitor(ModelVisitor):
         if ctx.formula_sign() is not None:
             if ctx.neg is not None:
                 negated = ctx.formula_sign().getText()
-                self.output_asp.append(f'unary("{complete}","-","{negated}").')
+                self.output_asp.append(f'unary("{complete}","-","{negated}")')
             else:
                 # Is this really necessary?
                 positive = ctx.formula_sign().getText()
-                self.output_asp.append(f'unary("{complete}","+","{positive}").')
+                self.output_asp.append(f'unary("{complete}","+","{positive}")')
         elif ctx.formula() is not None:
             in_brackets = ctx.formula().getText()
-            self.output_asp.append(f'unary("{complete}","()","{in_brackets}").')
+            self.output_asp.append(f'unary("{complete}","()","{in_brackets}")')
         elif ctx.formula_func() is not None:
             func = ctx.formula_func().FUNCTION()
             for f in ctx.formula_func().formula():
                 if str(func) in ["sum", "count", "min", "max", "avg"]:
-                    self.output_asp.append(f'function("{self.context}","{complete}","{func}","{f.getText()}").')
+                    self.output_asp.append(f'function("{self.context}","{complete}","{func}","{f.getText()}")')
                 else:
-                    self.output_asp.append(f'unary("{complete}","{func}","{f.getText()}").')
+                    self.output_asp.append(f'unary("{complete}","{func}","{f.getText()}")')
         super().visitFormula_sign(ctx)
 
     def visitPath(self, ctx: ModelParser.PathContext):
@@ -372,22 +370,22 @@ class ASPModelVisitor(ModelVisitor):
             full_path = f"{self._prepare_value(ctx.getText())}"
 
             if full_path[0].isupper():
-                self.output_asp.append(f'constant("{full_path}","str").')
+                self.output_asp.append(f'constant("{full_path}","str")')
             else:
                 for i, p in enumerate(ctx.path_item()):
                     p = self._prepare_value(p.getText())
-                    self.output_asp.append(f'path("{full_path}",{i},"{p}").')
+                    self.output_asp.append(f'path("{full_path}",{i},"{p}")')
 
     def visitFormula_atom(self, ctx: ModelParser.Formula_atomContext):
         if not self.is_table:
             if ctx.atom_true:
-                self.output_asp.append('constant("True","str").')
+                self.output_asp.append('constant("True","str")')
             elif ctx.atom_false:
-                self.output_asp.append('constant("False","str").')
+                self.output_asp.append('constant("False","str")')
             elif ctx.atom_num:
                 num_ctx: ModelParser.FloatingContext = ctx.atom_num
                 if num_ctx.FLOATING() is not None:
-                    self.output_asp.append(f'constant("{num_ctx.FLOATING()}","float").')
+                    self.output_asp.append(f'constant("{num_ctx.FLOATING()}","float")')
                 elif num_ctx.INTEGER() is not None:
-                    self.output_asp.append(f'constant("{num_ctx.INTEGER()}","int").')
+                    self.output_asp.append(f'constant("{num_ctx.INTEGER()}","int")')
         return super().visitFormula_atom(ctx)

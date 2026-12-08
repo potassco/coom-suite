@@ -1,4 +1,5 @@
-- [ ] Implement float for clingo?
+- [ ] Implement float for clingo? -> Not needed because of constraint
+  handler...
 - [x] Add user check support for float values
 - [x] Add float support for `user.lp` of clingo-lpx
 - [ ] Fix solve tests for clingo-lpx

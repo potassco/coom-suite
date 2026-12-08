@@ -25,12 +25,10 @@ class TestUserInputCheck(TestCase):
         """
         test_dict = TESTS_SOLVE[test]
         facts = test_dict.get("facts", None)
-
         file_path = join("examples", "tests", "solve", f"{test}.lp") if not facts else None
-        symbol_facts = get_symbols(facts, file_path)
 
         with self.assertLogs(log, level="WARNING") as ctx:
-            check_user_input(symbol_facts)
+            check_user_input(get_symbols(facts) if facts else None, file_path)
         self.assertEqual(ctx.output, [f"WARNING:main:{expected_msg}"])
 
     def test_user_input_check(self) -> None:

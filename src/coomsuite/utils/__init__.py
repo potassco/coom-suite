@@ -69,20 +69,11 @@ def add_facts_backend(ctl: Control, facts: list[Symbol]) -> None:
             backend.add_rule([atom_fact])
 
 
-def get_symbols(facts: str | None = None, file_path: str | None = None) -> list[Symbol]:
+def get_symbols(facts: list[str]) -> list[Symbol]:
     """
-    Convert program containing only facts to a list of clingo Symbols.
-
-    Input can be a string and/or a path to a file.
+    Convert a list of facts as strings into a list of clingo Symbols.
     """
-    facts_split = []
-    if facts:
-        facts_split.extend(facts.split("\n"))
-    if file_path:
-        with open(file_path, encoding="utf-8") as f:
-            facts_split.extend(list(f))
-    string_facts = [fact.strip().removesuffix(".") for fact in facts_split if not fact.startswith("%")]
-    return [parse_term(fact) for fact in string_facts if fact not in ["", "\n"]]
+    return [parse_term(fact) for fact in facts if fact not in ["", "\n"]]
 
 
 def asp2coom(s: Symbol) -> str:

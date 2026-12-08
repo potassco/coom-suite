@@ -16,12 +16,17 @@ from coomsuite.bounds.multi_jump import COOMMultiSolverAppJump
 from coomsuite.utils import get_symbols
 
 
-def get_test(file_path: str) -> str:
+def get_test(test_name: str) -> list[str]:
     """
     Read a program containing a test and return it as a string.
     """
-    with open(file_path, "r") as f:
+    with open(join("examples", "tests", "multishot", f"{test_name}.lp"), "r") as f:
         facts = f.read()
+    facts = [
+        fact.strip().removesuffix(".")
+        for fact in facts.split("\n")
+        if not fact.startswith("%") and fact not in ["", "\n"]
+    ]
     return facts
 
 
@@ -86,7 +91,7 @@ class TestMultiApplication(TestCase):
         """
         Test function for getting the program part of a (non-incremental) fact.
         """
-        app = COOMMultiSolverApp("")
+        app = COOMMultiSolverApp([""])
 
         for fact, part in [
             (
@@ -127,7 +132,7 @@ class TestMultiApplication(TestCase):
         """
         Test function for getting the program part of an incremental fact.
         """
-        app = COOMMultiSolverApp("")
+        app = COOMMultiSolverApp([""])
 
         name = parse_term('"name"')
         bound = 3
@@ -189,7 +194,7 @@ class TestMultiApplication(TestCase):
         """
         Test the update bounds function of multi application class.
         """
-        app = COOMMultiSolverApp("", algorithm="linear", initial_bound=3)
+        app = COOMMultiSolverApp([""], algorithm="linear", initial_bound=3)
 
         for prev, current in [(None, 3), (3, 4), (4, 5)]:
             fail_msg = f"failed with prev={prev}, current={current}"
@@ -197,7 +202,7 @@ class TestMultiApplication(TestCase):
             self.assertEqual(app.current_max_bound, current, fail_msg)
             app._update_bound()
 
-        app = COOMMultiSolverApp("", algorithm="exponential", initial_bound=3)
+        app = COOMMultiSolverApp([""], algorithm="exponential", initial_bound=3)
 
         for prev, current in [(None, 3), (3, 4), (4, 8)]:
             fail_msg = f"failed with prev={prev}, current={current}"
@@ -209,34 +214,34 @@ class TestMultiApplication(TestCase):
         """
         Test functionality of removing new incremental expressions from a list of facts.
         """
-        app = COOMMultiSolverApp("")
+        app = COOMMultiSolverApp([""])
 
         # initial value of _processed_facts
-        processed = set(get_symbols('allow(7,(0,0),"small").'))
+        processed = set(get_symbols(['allow(7,(0,0),"small")']))
 
         # initial value of _new_processed_facts
         new = set(
             get_symbols(
-                """
-                    domain("Size","small").
-                    constraint(("root.color",1),"lowerbound").
-                    constraint((7,"root.bags[0]"),"table").
-                    constraint((2,"root.color[0]=Blue"),"boolean").
-                    function("count(root.bags[0].pockets)","count","root.bags[0].pockets").
-                    binary("root.color[0]=Blue","root.color[0]","=","Blue").
-                    unary("-7","-","7").
-                """
+                [
+                    'domain("Size","small")',
+                    'constraint(("root.color",1),"lowerbound")',
+                    'constraint((7,"root.bags[0]"),"table")',
+                    'constraint((2,"root.color[0]=Blue"),"boolean")',
+                    'function("count(root.bags[0].pockets)","count","root.bags[0].pockets")',
+                    'binary("root.color[0]=Blue","root.color[0]","=","Blue")',
+                    'unary("-7","-","7")',
+                ]
             )
         )
         # incremental expressions part of the initial value of _new_processed_facts
         incremental = set(
             get_symbols(
-                """
-            constraint((4,"5<count(root.bags.pockets)"),"boolean").
-            function("count(root.bags.pockets)","count","root.bags.pockets").
-            binary("5<count(root.bags.pockets)","5","<","count(root.bags.pockets)").
-            unary("(count(root.bags.pockets))","()","count(root.bags.pockets)").
-            """
+                [
+                    'constraint((4,"5<count(root.bags.pockets)"),"boolean")',
+                    'function("count(root.bags.pockets)","count","root.bags.pockets")',
+                    'binary("5<count(root.bags.pockets)","5","<","count(root.bags.pockets)")',
+                    'unary("(count(root.bags.pockets))","()","count(root.bags.pockets)")',
+                ]
             )
         )
 
@@ -265,7 +270,7 @@ class TestMultiApplication(TestCase):
         """
         Test updating of data structures tracking incremental sets and expressions.
         """
-        app = COOMMultiSolverApp("")
+        app = COOMMultiSolverApp([""])
 
         # initial incremental data
         inc_parts: set[tuple[str, tuple[Symbol, ...]]] = set()
@@ -347,7 +352,7 @@ class TestMultiApplication(TestCase):
         """
         Test the function computing the minimal bound.
         """
-        app = COOMMultiSolverApp("")
+        app = COOMMultiSolverApp([""])
 
         # expected function calls to the control object
         # - helper functions to define sequence of calls
@@ -449,10 +454,10 @@ class TestMultiApplication(TestCase):
         Test initialization of the attributes for fixing externals.
         """
         # fixing externals is opt in
-        app = COOMMultiSolverApp("")
+        app = COOMMultiSolverApp([""])
         self.assertFalse(app._fix_externals)
 
-        app = COOMMultiSolverApp("", fix_externals=True)
+        app = COOMMultiSolverApp([""], fix_externals=True)
         self.assertTrue(app._fix_externals)
         # initially no bound is fixed
         self.assertEqual(app._fixed_active_bound, -1)
@@ -466,14 +471,14 @@ class TestMultiApplication(TestCase):
             return call.ground([("fix_active", [Number(lower), Number(upper)])])
 
         # without the option nothing is fixed
-        app = COOMMultiSolverApp("")
+        app = COOMMultiSolverApp([""])
         control = self._get_mock_control([])
         app._fix_active(control, 6)
         self.assertEqual(cast(Mock, control).mock_calls, [])
         self.assertEqual(app._fixed_active_bound, -1)
 
         # with the option all bounds up to the given bound are fixed
-        app = COOMMultiSolverApp("", fix_externals=True)
+        app = COOMMultiSolverApp([""], fix_externals=True)
         control = self._get_mock_control([])
         app._fix_active(control, 6)
         self.assertEqual(cast(Mock, control).mock_calls, [ground_fix(0, 6)])
@@ -498,13 +503,13 @@ class TestMultiApplication(TestCase):
             return call.release_external(Function("active", [Number(bound)], True))
 
         # without the option nothing is released
-        app = COOMMultiSolverApp("")
+        app = COOMMultiSolverApp([""])
         control = self._get_mock_control([])
         app._release_active(control, 6, 8)
         self.assertEqual(cast(Mock, control).mock_calls, [])
 
         # with the option all bounds in the range are released
-        app = COOMMultiSolverApp("", fix_externals=True)
+        app = COOMMultiSolverApp([""], fix_externals=True)
         control = self._get_mock_control([])
         app._release_active(control, 6, 8)
         self.assertEqual(cast(Mock, control).mock_calls, [release(6), release(7), release(8)])
@@ -561,7 +566,7 @@ class TestMultiApplication(TestCase):
             ([False, True], unsat_sat, 7),
             ([True, False], sat_unsat, 6),
         ]:
-            app = COOMMultiSolverApp("", fix_externals=True)
+            app = COOMMultiSolverApp([""], fix_externals=True)
             app._prev_bound = 4
             app.current_max_bound = 8
             # the active externals up to the unsatisfiable bound 4 were fixed before converging
@@ -584,14 +589,14 @@ class TestMultiApplication(TestCase):
 
         with patch("coomsuite.bounds.multi_application.preprocess", autospec=True) as mock_preprocess:
             mock_preprocess.side_effect = [list(non_incremental | incremental)]
-            app = COOMMultiSolverApp("")
+            app = COOMMultiSolverApp([""])
             # facts that were already processed for smaller bounds
             app._processed_facts = {parse_term('domain("Color","Green")')}
             with patch.object(app, "_update_incremental_data", autospec=True) as mock_update:
                 new_facts = app._preprocess_bound(2)
 
         # the bounds of the objects are only computed when grounding in jumps
-        self.assertEqual(mock_preprocess.call_args, call(serialized_facts="", max_bound=2, multishot=True))
+        self.assertEqual(mock_preprocess.call_args, call(serialized_facts=[""], max_bound=2, multishot=True))
         self.assertEqual(mock_update.call_args, call(incremental))
         # only the facts that were not processed before are returned
         self.assertEqual(new_facts, {parse_term('domain("Color","Red")')})
@@ -601,7 +606,7 @@ class TestMultiApplication(TestCase):
         """
         Test compute program parts function for bound zero.
         """
-        app = COOMMultiSolverApp("")
+        app = COOMMultiSolverApp([""])
 
         with (
             patch.object(app, "_remove_new_incremental_expressions", autospec=True) as mock_remove,
@@ -634,7 +639,7 @@ class TestMultiApplication(TestCase):
         """
         Test compute program parts function for non-zero bound.
         """
-        app = COOMMultiSolverApp("")
+        app = COOMMultiSolverApp([""])
 
         with (
             patch.object(app, "_remove_new_incremental_expressions", autospec=True) as mock_remove,
@@ -676,7 +681,7 @@ class TestMultiApplication(TestCase):
         """
         Test calls to the control object in multi application main function.
         """
-        app = COOMMultiSolverApp("", initial_bound=2)
+        app = COOMMultiSolverApp([""], initial_bound=2)
 
         control = self._get_mock_control([False, True])
 
@@ -719,7 +724,7 @@ class TestMultiApplication(TestCase):
         """
         Test calls to the control object in the main function with fixing of externals.
         """
-        app = COOMMultiSolverApp("", initial_bound=2, fix_externals=True)
+        app = COOMMultiSolverApp([""], initial_bound=2, fix_externals=True)
 
         control = self._get_mock_control([False, True])
 
@@ -767,7 +772,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         """
         Test determining the bound a fact becomes available at.
         """
-        app = COOMMultiSolverAppJump("")
+        app = COOMMultiSolverAppJump([""])
         app._object_bounds = {"root": 0, "root.bags[0]": 1, "root.bags[1]": 2, "root.bags[1].pockets[2]": 3}
 
         # a fact without any object path, and a fact referring to a single object
@@ -787,33 +792,33 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         # new facts added by preprocessing (mocked below)
         obj_bound = set(
             get_symbols(
-                """
-                obj_bound("root",0).
-                obj_bound("root.bags[0]",1).
-                obj_bound("root.bags[1]",2).
-                """
+                [
+                    'obj_bound("root",0)',
+                    'obj_bound("root.bags[0]",1)',
+                    'obj_bound("root.bags[1]",2)',
+                ]
             )
         )
         non_incremental = set(
             get_symbols(
-                """
-                domain("Color","Green").
-                domain("Color","Red").
-                type("root.bags[0]","Bag").
-                type("root.bags[1]","Bag").
-                constraint(("root.bags[1].pockets",0),"lowerbound").
-                """
+                [
+                    'domain("Color","Green")',
+                    'domain("Color","Red")',
+                    'type("root.bags[0]","Bag")',
+                    'type("root.bags[1]","Bag")',
+                    'constraint(("root.bags[1].pockets",0),"lowerbound")',
+                ]
             )
         )
-        incremental = set(get_symbols('inc_set("root.bags.pockets").'))
+        incremental = set(get_symbols(['inc_set("root.bags.pockets")']))
 
         # mock preprocess function
         with patch("coomsuite.bounds.multi_jump.preprocess", autospec=True) as mock_preprocess:
             mock_preprocess.side_effect = [list(non_incremental | incremental | obj_bound)]
 
-            app = COOMMultiSolverAppJump("")
+            app = COOMMultiSolverAppJump([""])
             # facts that were already processed for smaller bounds
-            app._processed_facts = set(get_symbols('domain("Color","Green").'))
+            app._processed_facts = set(get_symbols(['domain("Color","Green")']))
 
             # mock update incremental data function
             with patch.object(app, "_update_incremental_data", autospec=True) as mock_update:
@@ -822,7 +827,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         # preprocessing is done once, for the target bound
         self.assertEqual(
             mock_preprocess.call_args,
-            call(serialized_facts="", max_bound=2, multishot=True, object_bounds=True),
+            call(serialized_facts=[""], max_bound=2, multishot=True, object_bounds=True),
         )
         self.assertEqual(mock_update.call_args, call(incremental))
         # object bounds are collected separately and are not part of any group
@@ -831,9 +836,14 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         self.assertEqual(
             groups,
             {
-                1: set(get_symbols('domain("Color","Red").\ntype("root.bags[0]","Bag").')),
+                1: set(get_symbols(['domain("Color","Red")', 'type("root.bags[0]","Bag")'])),
                 2: set(
-                    get_symbols('type("root.bags[1]","Bag").\nconstraint(("root.bags[1].pockets",0),"lowerbound").')
+                    get_symbols(
+                        [
+                            'type("root.bags[1]","Bag")',
+                            'constraint(("root.bags[1].pockets",0),"lowerbound")',
+                        ]
+                    )
                 ),
             },
         )
@@ -849,7 +859,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
 
         # valid function mode is stored
         for mode in ("extend", "full"):
-            app = COOMMultiSolverAppJump("", function_mode=mode)
+            app = COOMMultiSolverAppJump([""], function_mode=mode)
             self.assertEqual(app._function_mode, mode)
 
     def test_jump_get_function_prog_part(self) -> None:
@@ -859,7 +869,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         args = (String("f"), String("count"), String("p"))
 
         # full mode always uses the self-contained full part, regardless of grounded bounds
-        app = COOMMultiSolverAppJump("", function_mode="full")
+        app = COOMMultiSolverAppJump([""], function_mode="full")
         for bound in [3, 5]:
             self.assertEqual(
                 app._get_function_prog_part(args, bound),
@@ -867,7 +877,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
             )
 
         # extend mode uses the full part the first time, afterwards it extends from the last grounded bound
-        app = COOMMultiSolverAppJump("", function_mode="extend")
+        app = COOMMultiSolverAppJump([""], function_mode="extend")
         self.assertEqual(
             app._get_function_prog_part(args, 3),
             ("incremental_function_full", args + (Number(3),)),
@@ -886,7 +896,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         """
         Test getting the incremental program parts at a bound for the jump strategy.
         """
-        app = COOMMultiSolverAppJump("", function_mode="full")
+        app = COOMMultiSolverAppJump([""], function_mode="full")
         function = ("function", (String("f"), String("count"), String("p")))
         unary = ("unary", (String("u"),))
         boolean = ("constraint", (parse_term('(0,"f>=6")'), String("boolean")))
@@ -913,7 +923,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         The jump targets are 0,1,2,4,8 (exponential) and 0,3,6 (linear with step 3), so rows are added at bounds
         strictly between two targets. If these rows are unchecked Red bags (w=2) lead to a too small bound.
         """
-        facts = get_test(join("examples", "tests", "multishot", "unbounded_table.lp"))
+        facts = get_test("unbounded_table")
 
         for algorithm, step in [("exponential", 1), ("linear", 3)]:
             for fix_externals in [False, True]:
@@ -942,7 +952,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         The number 1 of the local constraints (count(bags[i])=1) is only added at bound 1.
         Without its value the local constraints are never enforced, leading to a too small bound.
         """
-        facts = get_test(join("examples", "tests", "multishot", "unbounded_local_number.lp"))
+        facts = get_test("unbounded_local_number")
         for algorithm in ["linear", "exponential"]:
             # the stepwise application and the jump application with both function modes
             apps = [COOMMultiSolverApp(facts, algorithm=algorithm)] + [
@@ -963,7 +973,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         Every bag is Green (w=1) by default and their sum has to be at least 6, so the minimal bound is 6.
         The defaults of the bags are only added at later bounds, without them Red bags (w=2) lead to a too small bound.
         """
-        facts = get_test(join("examples", "tests", "multishot", "unbounded_default.lp"))
+        facts = get_test("unbounded_default")
         for algorithm in ["linear", "exponential"]:
             # the stepwise application and the jump application with both function modes
             apps = [COOMMultiSolverApp(facts, algorithm=algorithm)] + [
@@ -986,7 +996,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         The user input (and bags[1]) belong to bound 0 independent of the bounds of the objects,
         with an initial bound of 2 they are part of the first jump.
         """
-        facts = get_test(join("examples", "tests", "multishot", "unbounded_user_input.lp"))
+        facts = get_test("unbounded_user_input")
         for algorithm in ["linear", "exponential"]:
             for initial_bound in [0, 2]:
                 # the stepwise application and the jump application with both function modes
@@ -1011,7 +1021,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         the sum of the weights has to be at least 26, so the minimal bound is 4 (10+10+5+10).
         Without the user value 3 bags with weight 10 lead to a too small bound.
         """
-        facts = get_test(join("examples", "tests", "multishot", "unbounded_user_value.lp"))
+        facts = get_test("unbounded_user_value")
         for algorithm in ["linear", "exponential"]:
             # the stepwise application and the jump application with both function modes
             apps = [COOMMultiSolverApp(facts, algorithm=algorithm)] + [
@@ -1034,7 +1044,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         i.e. there is only a single model at bound 2. The minimal bound is not affected,
         so the models of the final state (bound 2, the linear search does not need to converge) are checked.
         """
-        facts = get_test(join("examples", "tests", "multishot", "unbounded_user_include_order.lp"))
+        facts = get_test("unbounded_user_include_order")
 
         # the stepwise application and the jump application with both function modes
         apps = [COOMMultiSolverApp(facts)] + [
@@ -1058,7 +1068,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         """
         Test the convergence function of the jump multishot application class.
         """
-        app = COOMMultiSolverAppJump("", function_mode="full")
+        app = COOMMultiSolverAppJump([""], function_mode="full")
 
         def assign(name: str, bound: int, value: bool) -> Any:  # noqa: ANN401
             return call.assign_external(Function(name, [Number(bound)], True), value)
@@ -1130,7 +1140,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
             (0, 1, [], [], 1),
             (4, 8, [True, False], sat_unsat, 6),
         ]:
-            app = COOMMultiSolverAppJump("", function_mode="full", fix_externals=True)
+            app = COOMMultiSolverAppJump([""], function_mode="full", fix_externals=True)
             app._prev_bound = prev_init
             app.current_max_bound = max_init
             # the active externals up to the unsatisfiable bound were fixed before converging
@@ -1148,7 +1158,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         """
         Test calls to the control object in the jump multishot main function.
         """
-        app = COOMMultiSolverAppJump("", initial_bound=2, function_mode="full")
+        app = COOMMultiSolverAppJump([""], initial_bound=2, function_mode="full")
 
         control = self._get_mock_control([False, True])
 
@@ -1195,7 +1205,7 @@ class TestMultiJumpApplication(TestMultiApplication, TestCase):
         """
         Test the jump main function when the initial bound is zero (single satisfiable jump).
         """
-        app = COOMMultiSolverAppJump("", initial_bound=0, function_mode="full")
+        app = COOMMultiSolverAppJump([""], initial_bound=0, function_mode="full")
 
         control = self._get_mock_control([True])
 

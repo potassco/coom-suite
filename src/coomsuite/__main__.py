@@ -33,10 +33,11 @@ def main() -> None:
     )
 
     if args.command == "convert":
+        formatted_facts = "\n".join([f + "." if f != "" else f for f in serialized_facts])
         if args.output is None:
-            print(serialized_facts)
+            print(formatted_facts)
         else:
-            write_facts(serialized_facts, join(args.output, splitext(basename(args.input))[0] + "-coom.lp"))
+            write_facts(formatted_facts, join(args.output, splitext(basename(args.input))[0] + "-coom.lp"))
     elif args.command == "check":
         processed_facts = preprocess(serialized_facts=serialized_facts, max_bound=args.max_bound, multishot=False)
         result = check_solution(processed_facts, args.solution)

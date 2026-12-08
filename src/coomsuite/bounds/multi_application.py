@@ -68,7 +68,7 @@ class COOMMultiSolverApp(COOMSolverApp):
 
     def __init__(
         self,
-        serialized_facts: str,
+        serialized_facts: list[str],
         algorithm: str = "linear",
         initial_bound: int = 0,
         step: int | None = 1,
@@ -84,7 +84,7 @@ class COOMMultiSolverApp(COOMSolverApp):
         if self._options["solver"] == "flingo":
             raise ValueError("multishot solving is currently not supported for the flingo solver")
 
-        self._serialized_facts: str = serialized_facts
+        self._serialized_facts: list[str] = serialized_facts
         """The instance to solve given as serialized facts"""
 
         self._bound_iter: Iterator[int] = get_bound_iter(algorithm, initial_bound, step, base)
@@ -128,7 +128,7 @@ class COOMMultiSolverApp(COOMSolverApp):
             bound (int): the value of max_bound to preprocess
 
         Returns:
-            set[str]: the facts resulting from preprocessing
+            set[Symbol]: the facts resulting from preprocessing
         """
         return set(preprocess(serialized_facts=self._serialized_facts, max_bound=bound, multishot=True))
 
