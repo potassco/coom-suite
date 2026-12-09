@@ -1,1 +1,1 @@
-&sum{X} = V :- default(X,V), _clingcon_var(X), include(X), #false : user_value(X,_), consistent(X,_).
+&sum{X} = V :- default(X,V), default_active(X,V), datatype(X,"int").
