@@ -5,7 +5,13 @@
 - [x] Get rid of `ftest` keyword and try to pass along the solver while
   unpacking tests
 - [x] Fix last preprocessing tests with Copilot
-- [x] Refactor common user input code
+- [x] Refactor common encoding parts
+- [x] Adjust fact format such that for each variable the datatype is available
+- [x] Handle defaults correctly when str, int and float
+- [x] How to represent clingo-lpx rationals, as floats? How to do conversion in
+  Python efficiently?
+- [x] Constants: Better to use python inside encoding or to preprocess their
+  corresponding numbers?
 - [ ] Fix solve tests for clingo-lpx
   - [x] Numeric ranges can only be subset checked
   - [x] Test that optimization tests really work
@@ -20,14 +26,8 @@
   - [ ] Aggregates
   - [ ] Table constraints
   - [ ] Defaults
-- [ ] How to represent clingo-lpx rationals, as floats? How to do conversion in
-  Python efficiently?
-- [ ] Constants: Better to use python inside encoding or to preprocess their
-  corresponding numbers?
 - [ ] Implement `min` and `max` for clingcon and clingo-lpx?
-- [ ] Check what happens with clingcon defaults value 0 if 0 is actually
+- [ ] Check what happens with clingcon default value 0 if 0 is actually
   occurring somewhere, e.g., in a table
-- [ ] Handle defaults correctly when str, int and float
 - [ ] Fix tables, treat all values as strings and link through constant/2
   predicate?
-- [ ] Adjust fact format such that for each variable the datatype is available?
