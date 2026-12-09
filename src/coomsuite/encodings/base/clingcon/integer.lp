@@ -4,7 +4,8 @@
 &sum{Max} >= X     :- include(X), type(X,T), numeric(T,"int"), range(T,#inf,Max), Max != #sup.
 &sum{X} = X        :- include(X), type(X,T), numeric(T,"int"), not range(T,_,_).
 
-&sum{V} = X :- _discrete_choice(X,V), _clingcon_var(X).
+% Temporary until clingo 6 supports below for clingo-lpx?
+&dom{ V..V : domain(T,V) } = X :- include(X), type(X,T), discrete(T,"int").
 
 &sum{0} = X :- not include(X), type(X,T), _clingcon_var(X).
 

@@ -1,0 +1,10 @@
+numeric("Size","int").
+range("Size",1,3).
+type("root","product").
+type("root.size[0]","Size").
+index("root.size[0]",0).
+parent("root.size[0]","root").
+constraint(("root.size",1),"lowerbound").
+set("root.size","root.size[0]").
+part("product").
+default("root.size[0]",2).

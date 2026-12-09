@@ -152,15 +152,18 @@ class TestSolver(TestCase):
         """
         Test solving defaults.
         """
-        # self.run_test("simple_default_discrete_str")
-        self.run_test("simple_default_discrete_int")
-        # self.run_test("simple_default_numeric_int")
-        # self.run_test("simple_default_numeric_float", solver=["clingolpx"])
+        self.run_test("default_simple_discrete_str")
+        self.run_test("default_simple_discrete_int")
+        self.run_test("default_simple_numeric_int")
+        self.run_test("default_simple_numeric_float", solver=["clingolpx"])
 
-        # self.run_test("default_optional")
+        self.run_test("default_optional_discrete_str")
+        self.run_test("default_optional_discrete_int")
+        self.run_test("default_optional_numeric_int")
+        self.run_test("default_optional_numeric_float", solver=["clingolpx"])
 
-        # self.run_test("simple_default_user")
-        # self.run_test("simple_default_include")
+        self.run_test("default_simple_user")
+        self.run_test("default_simple_include")
 
     def test_optimization(self) -> None:
         """

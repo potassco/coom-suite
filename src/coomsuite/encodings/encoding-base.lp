@@ -2,8 +2,7 @@
 #include "base/python.lp".
 
 #include "base/structure.lp".
-#include "base/discrete.lp".
-#include "base/string.lp".
+#include "base/attributes.lp".
 #include "base/boolean.lp".
 #include "base/table.lp".
 #include "base/defaults.lp".

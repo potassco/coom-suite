@@ -9,7 +9,7 @@ hit(C,ID,(Col,Row)) :- allow(C,ID,(Col,Row),V), column(C,ID,Col,X), value(X,V).
 hit(C,ID,(Col,Row'),V) :- hit(C,ID,(Col,Row),V), allow(C,ID,(Col,Row'),V).
 
 % Link hit/4 predicates to variable assignments
-&sum{X} = V :- hit(C,ID,(Col,Row),V), column(C,ID,Col,X).
+&sum{V} = X :- hit(C,ID,(Col,Row),V), column(C,ID,Col,X).
 _theory_constraint((C,ID,(Col,Row)),X,"!=",V) :- allow(C,ID,(Col,Row),V), column(C,ID,Col,X), _lpx_var(X), include(X), not hit(C,ID,(Col,Row),V).
 
 hit(C,ID,(Col,Row)) :- hit(C,ID,(Col,Row),_).

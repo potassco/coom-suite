@@ -11,6 +11,7 @@
   - [x] Test that optimization tests really work
   - [x] Get correct type of lpx variables and assign precision to floats
   - [ ] Add the `numeric` keyword automatically to numeric tests for clingo-lpx
+  - [ ] Add test to check the problem with `--enum-mode=record`
 - [ ] Add `_constant_` prefix to numeric constants in the test input or check
   that they still work correctly
 - [ ] Add more float tests
@@ -18,6 +19,7 @@
   - [ ] Arithmetics
   - [ ] Aggregates
   - [ ] Table constraints
+  - [ ] Defaults
 - [ ] How to represent clingo-lpx rationals, as floats? How to do conversion in
   Python efficiently?
 - [ ] Constants: Better to use python inside encoding or to preprocess their

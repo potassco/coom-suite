@@ -635,13 +635,38 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
         "test_factory": StableModels,
         "models": ({'value("root.x[0]",3)', 'value("root.x[1]",3)'}),
     },
-    "simple_default_discrete_str": {"test_factory": StableModels, "models": ({'value("root.color[0]","White")'})},
-    "simple_default_discrete_int": {"test_factory": StableModels, "models": ({'value("root.size[0]",2)'})},
-    "simple_default_user": {
+    "default_simple_discrete_str": {"test_factory": StableModels, "models": ({'value("root.color[0]","White")'})},
+    "default_simple_discrete_int": {"test_factory": StableModels, "models": ({'value("root.size[0]",2)'})},
+    "default_simple_numeric_int": {
+        "test_factory": StableModels,
+        "models": ({'value("root.size[0]",2)'}),
+        "numeric": True,
+    },
+    "default_simple_numeric_float": {
+        "test_factory": StableModels,
+        "models": ({'value("root.size[0]","2.25")'}),
+        "numeric": True,
+    },
+    "default_optional_discrete_str": {
+        "test_factory": StableModels,
+        "models": (set(), {'value("root.color[0]","White")'}),
+    },
+    "default_optional_discrete_int": {"test_factory": StableModels, "models": (set(), {'value("root.size[0]",2)'})},
+    "default_optional_numeric_int": {
+        "test_factory": StableModels,
+        "models": (set(), {'value("root.size[0]",2)'}),
+        "numeric": True,
+    },
+    "default_optional_numeric_float": {
+        "test_factory": StableModels,
+        "models": (set(), {'value("root.size[0]","2.25")'}),
+        "numeric": True,
+    },
+    "default_simple_user": {
         "test_factory": StableModels,
         "models": ({'value("root.color[0]","Black")'}),
     },
-    "simple_default_include": {
+    "default_simple_include": {
         "test_factory": StableModels,
         "models": (set(), {'include("root.bike[0]")', 'value("root.bike[0].color[0]","White")'}),
     },
