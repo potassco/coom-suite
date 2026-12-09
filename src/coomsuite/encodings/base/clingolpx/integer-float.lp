@@ -3,11 +3,9 @@
 &sum{Min} <= X     :- include(X), type(X,T), numeric(T,("int";"float")), range(T,Min,#sup), Min != #inf.
 &sum{Max} >= X     :- include(X), type(X,T), numeric(T,("int";"float")), range(T,#inf,Max), Max != #sup.
 
-{ _discrete_lpx_var(X,V) : domain(T,V) } = 1 :- include(X), type(X,T), discrete(T,("int";"float")).
-&sum{V} = X :- _discrete_lpx_var(X,V).
-
-&sum{0} = X :- not include(X), type(X,T), numeric(T,("int";"float")).
-&sum{0} = X :- not include(X), type(X,T), discrete(T,("int";"float")).
+% TODO: Use &dom in clingo 6
+{ _discrete_choice(X,V) : domain(T,V) } = 1 :- include(X), type(X,T), discrete(T,("int";"float")).
+&sum{V} = X :- _discrete_choice(X,V).
 
 % Auxiliary values for numbers.
 &sum{N} = C :- constant(C,DT), DT = ("int";"float"), N = @convert_constant(C,DT).

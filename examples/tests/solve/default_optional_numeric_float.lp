@@ -1,0 +1,9 @@
+numeric("Size","float").
+range("Size",1,3).
+precision("Size",2).
+type("root","product").
+type("root.size[0]","Size").
+index("root.size[0]",0).
+parent("root.size[0]","root").
+part("product").
+default("root.size[0]","2.25").

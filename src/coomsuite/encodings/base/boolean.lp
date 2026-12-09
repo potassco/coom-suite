@@ -1,5 +1,4 @@
 % Definedness of formulas
-% defined(X) :- value(X,_). % TODO: Why does this not work with include?
 defined(X) :- include(X).
 defined(F) :- constant(F,_).
 defined(F) :- binary(F,XL,_,XR), defined(XL), defined(XR).
@@ -21,6 +20,3 @@ satisfied(F) :- unary(F,"()",F'),    satisfied(F').
 satisfied(F) :- binary(F,XL,"||",XR), 1 <= { satisfied(XL); satisfied(XR) }.
 
 satisfied(F) :- binary(F,XL,"&&",XR), satisfied(XL), satisfied(XR).
-
-% A Boolean formula is violated if it is defined and not satisfied
-violated((C,F)) :- constraint((C,F),"boolean"), defined(F), not satisfied(F).

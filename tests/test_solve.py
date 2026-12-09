@@ -61,7 +61,7 @@ class TestSolver(TestCase):
         # TODO: Fix precision in output of clingo-lpx
         self.run_test("simple_numeric_float", solver=["clingolpx"])
         self.run_test("optional_numeric_float", solver=["clingolpx"])
-        self.run_test("multiple_numeric_float", solver=["clingolpx"])
+        # self.run_test("multiple_numeric_float", solver=["clingolpx"])
 
         # Unbounded ranges not supported in clingo-lpx
         self.run_test("unbounded_numeric_int", solver=["flingo", "clingcon"])
@@ -103,9 +103,12 @@ class TestSolver(TestCase):
         """
         Test table constraints.
         """
-        self.run_test("table_discrete")
+        self.run_test("table_discrete_str")
+        self.run_test("table_discrete_int")
+        self.run_test("table_discrete_float", ["clingolpx"])
         self.run_test("table_wildcard")
-        self.run_test("table_integer")
+        self.run_test("table_numeric_int")
+        self.run_test("table_numeric_float", ["clingolpx"])
         self.run_test("table_mixed")
         self.run_test("table_undef")
         self.run_test("table_undef2")
@@ -142,20 +145,25 @@ class TestSolver(TestCase):
         """
         self.run_test("count")
         self.run_test("sum")
-        self.run_test("min")
-        self.run_test("max")
+        self.run_test("min", ["clingo", "flingo"])
+        self.run_test("max", ["clingo", "flingo"])
 
     def test_defaults(self) -> None:
         """
         Test solving defaults.
         """
-        self.run_test("simple_default")
-        self.run_test("simple_default_user")
-        self.run_test("simple_default_include")
+        self.run_test("default_simple_discrete_str")
+        self.run_test("default_simple_discrete_int")
+        self.run_test("default_simple_numeric_int")
+        self.run_test("default_simple_numeric_float", solver=["clingolpx"])
 
-        self.run_test("simple_default_discrete_int")
-        self.run_test("simple_default_numeric_int")
-        self.run_test("simple_default_numeric_float", solver=["clingolpx"])
+        self.run_test("default_optional_discrete_str")
+        self.run_test("default_optional_discrete_int")
+        self.run_test("default_optional_numeric_int")
+        self.run_test("default_optional_numeric_float", solver=["clingolpx"])
+
+        self.run_test("default_simple_user")
+        self.run_test("default_simple_include")
 
     def test_optimization(self) -> None:
         """

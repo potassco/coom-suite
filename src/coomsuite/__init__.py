@@ -30,7 +30,7 @@ def write_facts(facts: str, outfile: str) -> None:  # nocoverage
     log.info("ASP file saved in %s", outfile)
 
 
-def convert_coom(coom_model: str, coom_user: str | None = None) -> tuple[str, bool, bool]:  # nocoverage
+def convert_coom(coom_model: str, coom_user: str | None = None) -> tuple[list[str], bool, bool]:  # nocoverage
     """
     Convert a COOM instance into ASP.
 
@@ -42,9 +42,7 @@ def convert_coom(coom_model: str, coom_user: str | None = None) -> tuple[str, bo
     optimize = False
 
     input_stream_model = FileStream(coom_model, encoding="utf-8")
-    asp_instance = "\n".join(
-        [f"coom_{a}" if a != "" else a for a in run_antlr4_visitor(input_stream_model, grammar="model")]
-    )
+    asp_instance = [f"coom_{a}" if a != "" else a for a in run_antlr4_visitor(input_stream_model, grammar="model")]
 
     if "#sup" in asp_instance:
         unbounded = True
@@ -52,7 +50,7 @@ def convert_coom(coom_model: str, coom_user: str | None = None) -> tuple[str, bo
         optimize = True
     if coom_user is not None:
         input_stream_user = FileStream(coom_user, encoding="utf-8")
-        asp_instance += "\n".join(
+        asp_instance.extend(
             [f"coom_{a}" if a != "" else a for a in run_antlr4_visitor(input_stream_user, grammar="user")]
         )
 
@@ -82,7 +80,7 @@ def check_solution(model_facts: list[Symbol], solution_file: str) -> SolveResult
 
 
 def solve(
-    serialized_facts: str,
+    serialized_facts: list[str],
     solver: str,
     max_bound: int,
     clingo_args: list[str],
@@ -92,8 +90,8 @@ def solve(
     Preprocesses and solves a serialized COOM instance.
     """
     # Preprocess serialized ASP facts
-    processed_facts = preprocess(serialized_facts, max_bound=max_bound, multishot=False)
-    check_user_input(processed_facts)
+    processed_facts = preprocess(serialized_facts=serialized_facts, max_bound=max_bound, multishot=False)
+    check_user_input(facts=processed_facts)
 
     # Solve the ASP instance
     return clingo_main(

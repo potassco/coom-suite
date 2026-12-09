@@ -5,8 +5,7 @@
 &sum{ count(X) : set(P,X) } = F :- function(F,"count",P).
 &sum{       X  : set(P,X) } = F :- function(F,"sum",  P).
 
-% &min{   X : set(P,X), include(X) } = F :- function(F,"min",  P).
-% &max{   X : set(P,X), include(X) } = F :- function(F,"max",  P).
+% TODO: Min and Max
 
 % Arithmetics in clingcon
 &sum{ XL;  XR } = F :- binary(F,XL,"+",XR), defined(XL), defined(XR).
@@ -19,8 +18,8 @@
 &sum{ -XR } = F :- binary(F,XL,"-",XR), defined(XR), not defined(XL).
 
 % Only linear constraints are supported
-&sum{ XL*NR } = F :- binary(F,XL,"*",XR), constant(XR,"int"), NR = @convert_constant(XR,"int").
-&sum{ NL*XR } = F :- binary(F,XL,"*",XR), constant(XL,"int"), NL = @convert_constant(XL,"int").
+&sum{ XL*NR } = F :- binary(F,XL,"*",XR), constant(XR,DT), NR = @convert_constant(XR,DT), DT = "int".
+&sum{ NL*XR } = F :- binary(F,XL,"*",XR), constant(XL,DT), NL = @convert_constant(XL,DT), DT = "int".
 
 % TODO: Add more arithmetics (division and power)
 

@@ -75,7 +75,7 @@ def get_model_from_file(model_file: str) -> set[Symbol | str]:
 
 def run_test(
     test: Test,
-    facts: str | None = None,
+    facts: list[str] | None = None,
     file: str | None = None,
     ctl_args: list[str] | None = None,
     **kwargs: Any,  # noqa: ANN401

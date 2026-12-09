@@ -1,13 +1,8 @@
 discrete("Color","str").
-domain("Color","Red").
-domain("Color","White").
-domain("Color","Black").
+domain("Color",("Red";"White";"Black")).
 type("root","product").
 type("root.color[0]","Color").
 index("root.color[0]",0).
 parent("root.color[0]","root").
-constraint(("root.color",1),"lowerbound").
-set("root.color","root.color[0]").
 part("product").
-constant("White","str").
 default("root.color[0]","White").
