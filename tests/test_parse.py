@@ -333,6 +333,25 @@ class TestCOOMModelParser(TestCase):
 
         self.assertEqual(
             parse_coom("""behavior {
+                            combinations  (wheelSupport	 size)
+                            allow         (True          14)
+                            allow         (False         18)}"""),
+            [
+                "behavior(0)",
+                'context(0,"product")',
+                'combinations(0,0,"wheelSupport")',
+                'combinations(0,1,"size")',
+                'path("wheelSupport",0,"wheelSupport")',
+                'path("size",0,"size")',
+                'allow(0,(0,0),"True")',
+                "allow(0,(1,0),14)",
+                'allow(0,(0,1),"False")',
+                "allow(0,(1,1),18)",
+            ],
+        )
+
+        self.assertEqual(
+            parse_coom("""behavior {
                             combinations  (color	 size)
                             allow         (Red       -*-)
                             allow         (Yellow    S)}"""),
@@ -385,6 +404,22 @@ class TestCOOMModelParser(TestCase):
                 'constant("5","int")',
             ],
         )
+
+        self.assertEqual(
+            parse_coom("behavior {condition a = b default c = 2}"),
+            [
+                "behavior(0)",
+                'context(0,"product")',
+                'condition(0,0,"a=b")',
+                'binary("a=b","a","=","b")',
+                'path("a",0,"a")',
+                'path("b",0,"b")',
+                'default(0,"c","2")',
+                'path("c",0,"c")',
+                'constant("2","int")',
+            ],
+        )
+
         self.assertEqual(
             parse_coom("behavior {condition a = b default c = 2.2}"),
             [

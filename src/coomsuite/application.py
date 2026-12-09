@@ -25,6 +25,21 @@ from .utils.logging import get_logger
 log = get_logger("main")
 
 
+def rational2float(rational: str, precision: int | None = None) -> float:
+    """
+    Convert a rational number as a string to a float with optional rounding precision.
+    """
+    try:
+        numerator, denominator = rational.split("/")
+    except ValueError:
+        numerator = rational
+        denominator = 1
+    value = float(numerator) / float(denominator)
+    if precision:
+        value = round(value, precision)
+    return value
+
+
 def _get_valuation(model: Model, solver: str) -> list[Symbol]:
     """
     Create value/2 predicates of hybrid solvers for model output.
@@ -35,20 +50,12 @@ def _get_valuation(model: Model, solver: str) -> list[Symbol]:
         Convert clingo-lpx assignments to integers if possible.
         """
         variable, value = args
-        # TODO: Get correct type of variable and assign precision to floats
-        if value.type is SymbolType.String:
-            try:
-                value = Number(int(value.string))
-            except ValueError:
-                # TODO: Check required precision?
-                numerator, denominator = value.string.split("/")
-                # precision_atom = [a for a in model.symbols(atoms=True) if a.name == "precision"]
-                # print(precision_atom)
-                # precision = 1
-                value = String(str(float(numerator) / float(denominator)))
-            # with contextlib.suppress(ValueError):
-            #     value = Number(int(value.string))
-        return [variable, value]
+        is_int = model.contains(Function("datatype", [variable, String("int")]))
+        if is_int:
+            return [variable, Number(int(value.string))]
+        precision_iter = iter(a.arguments[1].number for a in model.symbols(atoms=True) if a.name == "precision")
+        precision = next(precision_iter, None)
+        return [variable, String(str(rational2float(value.string, precision)))]
 
     if solver in ["flingo", "clingcon"]:
         return [
@@ -158,7 +165,7 @@ class COOMSolverApp(Application):
             self._propagator.on_model(model)
 
             if self._istest:
-                # this slows down solving considerably but makes tests for clingo and flingo uniform
+                # this slows down solving considerably but makes tests for clingo and hybrid solvers uniform
                 # better way?
                 model.extend(_get_valuation(model, self._options["solver"]))
         # log.debug("------- Full model -----") # disabled because makes solving much slower

@@ -1,6 +1,6 @@
 % Satisfaction of binary comparison relations for numeric values in flingo
 _lpx_var(X) :- type(X,T), numeric(T,_).
-_lpx_var(X) :- type(X,T), discrete(T,"int").
+_lpx_var(X) :- type(X,T), discrete(T,("int";"float")).
 _lpx_var(X) :- constant(X,("int";"float")).
 _lpx_var(F) :- binary(F,X1,_,X2), _lpx_var(X1), _lpx_var(X2).
 _lpx_var(F) :- unary(F,_,X), _lpx_var(X).

@@ -76,11 +76,7 @@ class ASPModelVisitor(ModelVisitor):
         """
         Prepares a value for output by stripping quotation marks and correcting spelling for Boolean values.
         """
-        value = value.replace('"', "").replace("false", "False").replace("true", "True")
-        # occurs_constant = [c for c in self.numeric_constants if c in ]
-        # if not self.is_table and value in self.numeric_constants:
-        #     value = value.replace(f"_constant_{value}"
-        return value
+        return value.replace('"', "").replace("false", "False").replace("true", "True")
 
     def visitProduct(self, ctx: ModelParser.ProductContext):
         self.output_asp.append(f'structure("{self.root_name}")')
@@ -219,9 +215,9 @@ class ASPModelVisitor(ModelVisitor):
             for v in values.split(","):
                 if v == "-*-":  # Wildcard operator for combinations table
                     continue
-                self.output_asp.append(
-                    f'{row_type}({self.constraint_idx},({col_idx},{self.row_idx}),"{self._prepare_value(v)}")'
-                )
+                if not v.isdecimal():
+                    v = f'"{self._prepare_value(v)}"'
+                self.output_asp.append(f"{row_type}({self.constraint_idx},({col_idx},{self.row_idx}),{v})")
         self.is_table = True
         super().visitCombination_row(ctx)
         self.is_table = False
