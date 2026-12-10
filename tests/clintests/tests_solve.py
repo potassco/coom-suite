@@ -56,19 +56,19 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     },
     "simple_discrete_int": {
         "test_factory": StableModels,
-        "models": ({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
+        "models": ({'value("root.a[0]",3)'}, {'value("root.a[0]",7)'}),
     },
     "optional_discrete_int": {
         "test_factory": StableModels,
-        "models": (set(), {'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
+        "models": (set(), {'value("root.a[0]",3)'}, {'value("root.a[0]",7)'}),
     },
     "multiple_discrete_int": {
         "test_factory": StableModels,
         "models": (
-            {'value("root.a[0]",1)', 'value("root.a[1]",1)'},
-            {'value("root.a[0]",1)', 'value("root.a[1]",2)'},
-            {'value("root.a[0]",2)', 'value("root.a[1]",1)'},
-            {'value("root.a[0]",2)', 'value("root.a[1]",2)'},
+            {'value("root.a[0]",3)', 'value("root.a[1]",3)'},
+            {'value("root.a[0]",3)', 'value("root.a[1]",7)'},
+            {'value("root.a[0]",7)', 'value("root.a[1]",3)'},
+            {'value("root.a[0]",7)', 'value("root.a[1]",7)'},
         ),
     },
     "simple_discrete_float": {

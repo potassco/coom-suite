@@ -3,7 +3,8 @@
 &sum{Min} <= X     :- include(X), type(X,T), numeric(T,("int";"float")), range(T,Min,#sup), Min != #inf.
 &sum{Max} >= X     :- include(X), type(X,T), numeric(T,("int";"float")), range(T,#inf,Max), Max != #sup.
 
-% TODO: Use &dom in clingo 6
+% Temporary fix
+% TODO: Use &dom in clingo 6 similarly as in clingcon
 { _discrete_choice(X,V) : domain(T,V) } = 1 :- include(X), type(X,T), discrete(T,("int";"float")).
 &sum{V} = X :- _discrete_choice(X,V).
 

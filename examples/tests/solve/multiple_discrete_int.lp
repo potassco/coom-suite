@@ -2,8 +2,8 @@ type("root","product").
 type("root.a[0]","A").
 type("root.a[1]","A").
 discrete("A","int").
-domain("A",1).
-domain("A",2).
+domain("A",3).
+domain("A",7).
 index("root.a[0]",0).
 index("root.a[1]",1).
 parent("root.a[0]","root").
