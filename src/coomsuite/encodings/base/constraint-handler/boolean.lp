@@ -41,4 +41,10 @@ multimap_assign(MAP, CHKEY, VALUE) :-
     CHKEY = val(str,KEY),
     VALUE = val(bool,true).
 
-ensure(CH) :- constraint((C,F),"boolean"), map_expression(F,CH).
+ensure(CH,C) :- constraint((C,F),"boolean"), map_expression(F,CH).
+
+% Cardinality constraints
+% A lower bound (cardinality) constraint is violated if less than the minimum number of objects are included
+% (objects are included in ascending order of indices)
+% (maximum does not need to be checked)
+ensure(val(bool,false),(X',P)) :- constraint((P,Min),"lowerbound"), set(P,X), index(X,Min-1), not include(X), parent(X,X'), include(X').

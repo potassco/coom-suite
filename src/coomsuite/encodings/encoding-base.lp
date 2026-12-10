@@ -5,9 +5,9 @@
 #include "base/attributes.lp".
 #include "base/boolean.lp".
 #include "base/table.lp".
+#include "base/constraints.lp".
+
 #include "base/defaults.lp".
 #include "base/user-consistent.lp".
-
-#include "base/constraints.lp".
 
 #include "doc.lp".
