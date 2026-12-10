@@ -17,7 +17,8 @@
   - [x] Test that optimization tests really work
   - [x] Get correct type of lpx variables and assign precision to floats
   - [ ] Add the `numeric` keyword automatically to numeric tests for clingo-lpx
-  - [ ] Add test to check the problem with `--enum-mode=record`
+  - [ ] Add test to check the problem with `--enum-mode=record` (resolved in
+    clingo 6...)
 - [ ] Add `_constant_` prefix to numeric constants in the test input or check
   that they still work correctly
 - [ ] Add more float tests
