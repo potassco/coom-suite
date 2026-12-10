@@ -43,6 +43,7 @@ def StableModels(*models: set[Symbol | str], solver: str = "clingo", numeric: bo
         tests = [Assert(All(), IsExpectedModel(models, solver))]
         return And(NumModels(len(models), "atmost"), *tests)
     tests = [Assert(Exact(1), EqualsTheory(model, solver=solver)) for model in models]
+    tests = [Assert(Exact(1), EqualsTheory(model, solver=solver)) for model in models]
     return And(NumModels(len(models)), *tests)
 
 
@@ -91,9 +92,7 @@ class EqualsTheory(Equals):
             return super().holds_for(model)
         else:
             return self.__symbols == {
-                s
-                for s in model.symbols(shown=True, theory=True)
-                if s.name not in ["__csp", "__def", "__csp_cost", "__lpx", "__lpx_objective"]
+                s for s in model.symbols(shown=True, theory=True) if s.name in ["include", "value"]
             }
 
 

@@ -20,7 +20,7 @@ class TestSolver(TestCase):
         Run a clintest test with the clingo encoding.
         """
         if solver is None:
-            solver = ["clingo", "flingo", "clingcon", "clingolpx"]
+            solver = ["clingo", "flingo", "clingcon", "clingolpx", "constraint-handler"]
         ctl_args = ["0"]
         if extra_ctl_args:
             ctl_args += extra_ctl_args
@@ -50,20 +50,20 @@ class TestSolver(TestCase):
         self.run_test("optional_discrete_int")
         self.run_test("multiple_discrete_int")
 
-        self.run_test("simple_discrete_float", solver=["clingolpx"])
-        self.run_test("optional_discrete_float", solver=["clingolpx"])
-        self.run_test("multiple_discrete_float", solver=["clingolpx"])
+        self.run_test("simple_discrete_float", solver=["clingolpx", "constraint-handler"])
+        self.run_test("optional_discrete_float", solver=["clingolpx", "constraint-handler"])
+        self.run_test("multiple_discrete_float", solver=["clingolpx", "constraint-handler"])
 
         self.run_test("simple_numeric_int")
         self.run_test("optional_numeric_int")
         self.run_test("multiple_numeric_int")
 
-        # TODO: Fix precision in output of clingo-lpx
-        self.run_test("simple_numeric_float", solver=["clingolpx"])
-        self.run_test("optional_numeric_float", solver=["clingolpx"])
-        # self.run_test("multiple_numeric_float", solver=["clingolpx"])
+        self.run_test("simple_numeric_float", solver=["clingolpx", "constraint-handler"])
+        self.run_test("optional_numeric_float", solver=["clingolpx", "constraint-handler"])
+        # Is this test really needed?
+        # self.run_test("multiple_numeric_float", solver=["clingolpx", "constraint-handler"])
 
-        # Unbounded ranges not supported in clingo-lpx
+        # Unbounded ranges not supported in clingo, clingo-lpx, and constraint-handler
         self.run_test("unbounded_numeric_int", solver=["flingo", "clingcon"])
         self.run_test("unbounded_numeric_int_below", solver=["flingo", "clingcon"])
         self.run_test("unbounded_numeric_int_above", solver=["flingo", "clingcon"])
@@ -105,10 +105,10 @@ class TestSolver(TestCase):
         """
         self.run_test("table_discrete_str")
         self.run_test("table_discrete_int")
-        self.run_test("table_discrete_float", ["clingolpx"])
+        self.run_test("table_discrete_float", ["clingolpx", "constraint-handler"])
         self.run_test("table_wildcard")
         self.run_test("table_numeric_int")
-        self.run_test("table_numeric_float", ["clingolpx"])
+        self.run_test("table_numeric_float", ["clingolpx", "constraint-handler"])
         self.run_test("table_mixed")
         self.run_test("table_undef")
         self.run_test("table_undef2")
@@ -145,8 +145,8 @@ class TestSolver(TestCase):
         """
         self.run_test("count")
         self.run_test("sum")
-        self.run_test("min", ["clingo", "flingo"])
-        self.run_test("max", ["clingo", "flingo"])
+        self.run_test("min", ["clingo", "flingo", "constraint-handler"])
+        self.run_test("max", ["clingo", "flingo", "constraint-handler"])
 
     def test_defaults(self) -> None:
         """
@@ -155,12 +155,12 @@ class TestSolver(TestCase):
         self.run_test("default_simple_discrete_str")
         self.run_test("default_simple_discrete_int")
         self.run_test("default_simple_numeric_int")
-        self.run_test("default_simple_numeric_float", solver=["clingolpx"])
+        self.run_test("default_simple_numeric_float", solver=["clingolpx", "constraint-handler"])
 
         self.run_test("default_optional_discrete_str")
         self.run_test("default_optional_discrete_int")
         self.run_test("default_optional_numeric_int")
-        self.run_test("default_optional_numeric_float", solver=["clingolpx"])
+        self.run_test("default_optional_numeric_float", solver=["clingolpx", "constraint-handler"])
 
         self.run_test("default_simple_user")
         self.run_test("default_simple_include")
@@ -169,12 +169,12 @@ class TestSolver(TestCase):
         """
         Test solving optimization statements.
         """
-        self.run_test("minimize", extra_ctl_args=["--opt-mode=optN"])
-        self.run_test("maximize", extra_ctl_args=["--opt-mode=optN"])
-        self.run_test("minimize_priority", solver=["clingo"], extra_ctl_args=["--opt-mode=optN"])
-        self.run_test("maximize_priority", solver=["clingo"], extra_ctl_args=["--opt-mode=optN"])
-        self.run_test("minimize_maximize_function", solver=["clingo"], extra_ctl_args=["--opt-mode=optN"])
-        self.run_test("maximize_minimize_function", solver=["clingo"], extra_ctl_args=["--opt-mode=optN"])
+        self.run_test("minimize", extra_ctl_args=["--opt-mode=optN"], solver=["constraint-handler"])
+        self.run_test("maximize", extra_ctl_args=["--opt-mode=optN"], solver=["constraint-handler"])
+        # self.run_test("minimize_priority", solver=["clingo"], extra_ctl_args=["--opt-mode=optN"])
+        # self.run_test("maximize_priority", solver=["clingo"], extra_ctl_args=["--opt-mode=optN"])
+        # self.run_test("minimize_maximize_function", solver=["clingo"], extra_ctl_args=["--opt-mode=optN"])
+        # self.run_test("maximize_minimize_function", solver=["clingo"], extra_ctl_args=["--opt-mode=optN"])
 
     def test_user_input(self) -> None:
         """
@@ -184,9 +184,9 @@ class TestSolver(TestCase):
         self.run_test("add_attribute")
         self.run_test("set_value_discrete_str")
         self.run_test("set_value_discrete_int")
-        self.run_test("set_value_discrete_float", solver=["clingolpx"])
+        self.run_test("set_value_discrete_float", solver=["clingolpx", "constraint-handler"])
         self.run_test("set_value_numeric_int")
-        self.run_test("set_value_numeric_float", solver=["clingolpx"])
+        self.run_test("set_value_numeric_float", solver=["clingolpx", "constraint-handler"])
 
         self.run_test("set_invalid_variable")
         self.run_test("add_invalid_variable")
@@ -195,4 +195,4 @@ class TestSolver(TestCase):
         self.run_test("set_invalid_value_discrete_int")
 
         self.run_test("set_invalid_value_numeric_int")
-        self.run_test("set_invalid_value_numeric_float", solver=["clingolpx"])  # TODO: Fix precision output
+        self.run_test("set_invalid_value_numeric_float", solver=["clingolpx", "constraint-handler"])

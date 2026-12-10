@@ -4,9 +4,9 @@ convert(T,V,val(string,V))       :- domain(T,V), discrete(T,"str").
 convert(T,V,val(int,V))          :- domain(T,V), discrete(T,"int").
 convert(T,V,val(float,float(V))) :- domain(T,V), discrete(T,"float").
 
-convert(T,V,val(int,V)) :- range(T,Min,Max), numeric(T,int),   V = Min..Max.
-convert(T,V,E)          :- range(T,Min,Max), numeric(T,float), float_precision(T,P), Factor = 10**P,
-                           V = Factor*Min..Factor*Max, E = operation(fdiv,(val(float,float(V)),(val(float,float(Factor)),()))).
+convert(T,V,val(int,V)) :- range(T,Min,Max), numeric(T,"int"), V = Min..Max.
+convert(T,V,E)          :- range(T,Min,Max), numeric(T,"float"), float_precision(T,P), Factor = 10**P,
+                           V = Factor*Min..Factor*Max, E = operation(float_div,(val(float,float(V)),(val(float,float(Factor)),()))).
 
 % Convert table constraint entries
 entry_aux((C,ID),(Col,Row),X,V) :- allow(Idx,(Col,Row),V), column(C,ID,Col,X), C=(Idx,_).

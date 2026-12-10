@@ -10,6 +10,11 @@
 #include "base/constraint-handler/table.lp".
 #include "base/constraint-handler/operations.lp".
 #include "base/constraint-handler/defaults.lp".
+#include "base/constraint-handler/optimization.lp".
 #include "base/constraint-handler/user-assign.lp".
 
 #include "doc.lp".
+
+% Temporary to disable warnings
+#defined _propagator_variable_typed/2.
+#defined _propagator_variable_defined/1.

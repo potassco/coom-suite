@@ -72,7 +72,7 @@ class TestBound(TestCase):
         """
         Test converge function used in single shot solving.
         """
-        solver = BoundSolver("", solver="clingo", clingo_args=[], output_format="asp")
+        solver = BoundSolver([""], solver="clingo", clingo_args=[], output_format="asp")
 
         with redirect_stdout(None):
             for init_unsat, init_sat, solve_returns, max_bound in [
@@ -108,7 +108,7 @@ class TestBound(TestCase):
         """
         Test get bounds function for singleshot solving.
         """
-        solver = BoundSolver("", solver="clingo", clingo_args=[], output_format="asp")
+        solver = BoundSolver([""], solver="clingo", clingo_args=[], output_format="asp")
 
         for algorithm, initial_bound, step, base, solve_returns, converge_return, expected_converge_call in [
             ("linear", 0, None, None, [10], 0, call(-1, 0)),
@@ -152,7 +152,7 @@ class TestBound(TestCase):
         """
         Test get bounds function for multishot solving.
         """
-        solver = BoundSolver("", solver="clingo", clingo_args=[], output_format="asp")
+        solver = BoundSolver([""], solver="clingo", clingo_args=[], output_format="asp")
 
         for grounding, app_class in [("stepwise", COOMMultiSolverApp), ("jump-full", COOMMultiSolverAppJump)]:
             for exit_code, expected in [

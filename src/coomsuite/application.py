@@ -54,7 +54,7 @@ def _get_valuation(model: Model, solver: str) -> list[Symbol]:
         is_int = model.contains(Function("datatype", [variable, String("int")]))
         if is_int:
             return [variable, Number(int(value.string))]
-        precision_iter = iter(a.arguments[1].number for a in model.symbols(atoms=True) if a.name == "precision")
+        precision_iter = iter(a.arguments[1].number for a in model.symbols(atoms=True) if a.name == "float_precision")
         precision = next(precision_iter, None)
         return [variable, String(str(rational2float(value.string, precision)))]
 
@@ -169,8 +169,6 @@ class COOMSolverApp(Application):
                 # this slows down solving considerably but makes tests for clingo and hybrid solvers uniform
                 # better way?
                 model.extend(_get_valuation(model, self._options["solver"]))
-        # log.debug("------- Full model -----") # disabled because makes solving much slower
-        # log.debug("\n".join([str(s) for s in model.symbols(atoms=True, shown=True, theory=True)]))
 
     def print_model(self, model: Model, printer: Callable[[], None]) -> None:  # noqa: ARG002  # nocoverage
         """

@@ -1,3 +1,6 @@
+datatype(X,DT) :- type(X,T), discrete(T,DT).
+datatype(X,DT) :- type(X,T), numeric(T,DT).
+
 % Generate exactly one value for each discrete attribute if it is included
 variable_declare(X,open) :- include(X), type(X,T), discrete(T,_).
 variable_choice(X,E)     :- include(X), type(X,T), discrete(T,_), convert(T,V,E).
@@ -10,6 +13,7 @@ variable_choice(X,E)      :- include(X), type(X,T), numeric(T,_), range(T,_,_), 
 % Check ranges for numeric attributes
 ensure(CHECK) :- range(TYPE,MIN,MAX),
     type(NAME,TYPE),
+    include(NAME),
     CHECK = operation(conj,(LB,(UB,()))),
     LB = operation(leq,(EMIN,(VAR,()))),
     UB = operation(leq,(VAR,(EMAX,()))),

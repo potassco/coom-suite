@@ -23,8 +23,8 @@ map_operator1("asin",asin).
 map_operator1("tan",tan).
 map_operator1("atan",atan).
 map_operator1("sum",sumIntEntries).
-map_operator1("max",maxEntries).
-map_operator1("min",minEntries).
+map_operator1("max",multimap_maxEntries).
+map_operator1("min",multimap_minEntries).
 map_operator1("count",countEntries).
 %map_operator1("count",length).
 map_operator1("-",minus).

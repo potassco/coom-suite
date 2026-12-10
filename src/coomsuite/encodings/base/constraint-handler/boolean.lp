@@ -25,21 +25,20 @@ imply_last(VAR,E) :- imply_aux(ID,VAR,E), 0 = #count { ID1 : imply((ID1,VAR),_),
 variable_define(NRES,CH) :- imply_last(NRES,CH), include(NRES).
 
 % Declare multimaps for aggregate functions
-multimap_declare(MAP) :- function(_,("sum";"max";"min"),MAP).
-multimap_assign(MAP, CHKEY, VALUE) :-
-    function(_,("sum";"max";"min"),MAP),
-    set(MAP,KEY),
-    include(KEY),
-    CHKEY = val(str,KEY),
-    VALUE = variable(KEY).
-
-multimap_declare(MAP) :- function(_,("count"),MAP).
+% multimap_declare(MAP) :- function(_,("count";"sum";"max";"min"),MAP).
+variable_declare(MAP,multimap) :- function(_,("count";"sum";"max";"min"),MAP).
 multimap_assign(MAP, CHKEY, VALUE) :-
     function(_,("count"),MAP),
     set(MAP,KEY),
     include(KEY),
-    CHKEY = val(str,KEY),
+    CHKEY = val(string,KEY),
     VALUE = val(bool,true).
+multimap_assign(MAP, CHKEY, VALUE) :-
+    function(_,("sum";"max";"min"),MAP),
+    set(MAP,KEY),
+    include(KEY),
+    CHKEY = val(string,KEY),
+    VALUE = variable(KEY).
 
 ensure(CH,C) :- constraint((C,F),"boolean"), map_expression(F,CH).
 

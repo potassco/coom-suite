@@ -1,7 +1,7 @@
 part("product").
 numeric("A","float").
 range("A",1,3).
-precision("A",1).
+float_precision("A",1).
 type("root.x[0]","A").
 type("root.y[0]","A").
 parent("root.x[0]","root").
