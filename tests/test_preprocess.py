@@ -72,6 +72,10 @@ class TestPreprocess(TestCase):
         Test preprocessing COOM combinations tables.
         """
         self.run_test("combination")
+        self.run_test("combination_discrete_int")
+        self.run_test("combination_discrete_float")
+        self.run_test("combination_numeric_int")
+        self.run_test("combination_numeric_float")
         self.run_test("combination_with_structure")
         self.run_test("combination_at_part_with_wildcard")
         self.run_test("combination_at_part_multiple_instances")

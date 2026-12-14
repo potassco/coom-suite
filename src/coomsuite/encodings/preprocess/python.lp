@@ -60,6 +60,10 @@ def num_const(c):
     return String(f'_constant_{c.string}')
 
 @lru_cache(maxsize=None)
+def parse_int(value):
+    return Number(int(value.string))
+
+@lru_cache(maxsize=None)
 def parse_dotpath(x):
     """
     Parses a dotpath string (as produced by fmt_dotpath) back into the internal representation.

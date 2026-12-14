@@ -125,8 +125,13 @@ explanation(C,E) :- coom_explanation(C,E).
 #show explanation/2.
 
 % User input
+
+datatype(X,DT) :- type(X,T), discrete(T,DT).
+datatype(X,DT) :- type(X,T), numeric(T,DT).
+
 user_include(X) :- coom_user_include(X).
-user_value(X,V) :- coom_user_value(X,V).
+user_value(X,           V)  :- coom_user_value(X,V), datatype(X,("str";"float")).
+user_value(X,@parse_int(V)) :- coom_user_value(X,V), datatype(X,"int").
 
 #show user_include/1.
 #show user_value/2.

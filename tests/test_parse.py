@@ -4,6 +4,8 @@ Test cases for the parser from COOM to ASP.
 
 from unittest import TestCase
 
+from clingo import parse_term
+
 from . import parse_coom
 
 
@@ -18,9 +20,29 @@ class TestCOOMUserParser(TestCase):
         """
         self.assertEqual(parse_coom("set color[0] = Red", grammar="user"), ['user_value("root.color[0]","Red")'])
         self.assertEqual(
-            parse_coom("set frontWheel[0].size[0] = 23", grammar="user"),
-            ['user_value("root.frontWheel[0].size[0]",23)'],
+            parse_coom("set enabled[0] = true", grammar="user"),
+            ['user_value("root.enabled[0]","True")'],
         )
+        self.assertEqual(
+            parse_coom("set frontWheel[0].size[0] = 23", grammar="user"),
+            ['user_value("root.frontWheel[0].size[0]","23")'],
+        )
+        self.assertEqual(
+            parse_coom("set weight[0] = 13.7", grammar="user"),
+            ['user_value("root.weight[0]","13.7")'],
+        )
+        for value, expected in [
+            ('"Untrue"', "Untrue"),
+            ('"true"', "true"),
+            (r'"Light \"Blue\" \\ sky"', 'Light "Blue" \\ sky'),
+            (r"""'Light "Blue" \u2603'""", 'Light "Blue" \u2603'),
+        ]:
+            with self.subTest(value=value):
+                facts = parse_coom(f"set color[0] = {value}", grammar="user")
+                self.assertEqual(parse_term(facts[0]).arguments[1].string, expected)
+
+        with self.assertRaisesRegex(ValueError, "NUL"):
+            parse_coom(r'set color[0] = "a\u0000b"', grammar="user")
 
     def test_add(self) -> None:
         """
@@ -58,6 +80,13 @@ class TestCOOMModelParser(TestCase):
         Test parsing the 'structure' keyword.
         """
         self.assertEqual(parse_coom("structure Test {}"), ['structure("Test")'])
+        self.assertEqual(
+            parse_coom('structure "Cargo Bike" { Bluebool "front wheel" }'),
+            [
+                'structure("Cargo Bike")',
+                'feature("Cargo Bike","front wheel","Bluebool",1,1)',
+            ],
+        )
 
     def test_feature(self) -> None:
         """
@@ -77,6 +106,10 @@ class TestCOOMModelParser(TestCase):
                 'structure("product")',
                 'feature("product","hasBell","Bool",1,1)',
             ],
+        )
+        self.assertEqual(
+            parse_coom("product { bool flag }"),
+            ['structure("product")', 'feature("product","flag","Bool",1,1)'],
         )
         self.assertEqual(
             parse_coom("structure Carrier {0..3 Bag bag}"),
@@ -161,6 +194,30 @@ class TestCOOMModelParser(TestCase):
             ],
         )
         self.assertEqual(
+            parse_coom(
+                r"""product { "Paint \"Shade\"" color }
+                    enumeration "Paint \"Shade\"" {
+                        attribute num "color code"
+                        "Dark Blue" = (5)
+                    }
+                    behavior "Paint \"Shade\"" {require "color code" = 5}"""
+            ),
+            [
+                'structure("product")',
+                r'feature("product","color","Paint \"Shade\"",1,1)',
+                r'enumeration("Paint \"Shade\"")',
+                r'attribute("Paint \"Shade\"","color code","int")',
+                r'option("Paint \"Shade\"", "Dark Blue")',
+                r'attribute_value("Paint \"Shade\"","Dark Blue","color code",5)',
+                "behavior(0)",
+                r'context(0,"Paint \"Shade\"")',
+                'require(0,"color code=5")',
+                'binary("color code=5","color code","=","5")',
+                'path("color code",0,"color code")',
+                'constant("5","int")',
+            ],
+        )
+        self.assertEqual(
             parse_coom("""\
                 enumeration Capacity {
                         attribute num/l volume
@@ -214,6 +271,27 @@ class TestCOOMModelParser(TestCase):
                 'attribute_value("Size","Small","color","Red")',
                 'option("Size", "Big")',
                 'attribute_value("Size","Big","color","Blue")',
+            ],
+        )
+
+        self.assertEqual(
+            parse_coom(r"""enumeration Color {"Untrue" "Light \"Blue\""}"""),
+            [
+                'enumeration("Color")',
+                'option("Color", "Untrue")',
+                r'option("Color", "Light \"Blue\"")',
+            ],
+        )
+
+        self.assertEqual(
+            parse_coom("enumeration T {attribute Bool enabled; A=(true); B=(false)}"),
+            [
+                'enumeration("T")',
+                'attribute("T","enabled","str")',
+                'option("T", "A")',
+                'attribute_value("T","A","enabled","True")',
+                'option("T", "B")',
+                'attribute_value("T","B","enabled","False")',
             ],
         )
 
@@ -282,6 +360,17 @@ class TestCOOMModelParser(TestCase):
         )
 
         self.assertEqual(
+            parse_coom("behavior {default enabled = true}"),
+            [
+                "behavior(0)",
+                'context(0,"product")',
+                'default(0,"enabled","True")',
+                'path("enabled",0,"enabled")',
+                'constant("True","str")',
+            ],
+        )
+
+        self.assertEqual(
             parse_coom("behavior {default color = red}"),
             [
                 "behavior(0)",
@@ -307,6 +396,25 @@ class TestCOOMModelParser(TestCase):
                 'binary("c=d","c","=","d")',
                 'path("c",0,"c")',
                 'path("d",0,"d")',
+            ],
+        )
+
+        # Normalize boolean tokens without altering names or formula links
+        self.assertEqual(
+            parse_coom("behavior {require !(untrue = true) || enabled = false}"),
+            [
+                "behavior(0)",
+                'context(0,"product")',
+                'require(0,"!(untrue=True)||enabled=False")',
+                'binary("!(untrue=True)||enabled=False","!(untrue=True)","||","enabled=False")',
+                'unary("!(untrue=True)","!","(untrue=True)")',
+                'unary("(untrue=True)","()","untrue=True")',
+                'binary("untrue=True","untrue","=","True")',
+                'path("untrue",0,"untrue")',
+                'constant("True","str")',
+                'binary("enabled=False","enabled","=","False")',
+                'path("enabled",0,"enabled")',
+                'constant("False","str")',
             ],
         )
 
@@ -344,9 +452,9 @@ class TestCOOMModelParser(TestCase):
                 'path("wheelSupport",0,"wheelSupport")',
                 'path("size",0,"size")',
                 'allow(0,(0,0),"True")',
-                "allow(0,(1,0),14)",
+                'allow(0,(1,0),"14")',
                 'allow(0,(0,1),"False")',
-                "allow(0,(1,1),18)",
+                'allow(0,(1,1),"18")',
             ],
         )
 
@@ -386,6 +494,28 @@ class TestCOOMModelParser(TestCase):
                 'allow(0,(0,1),"False")',
                 'allow(0,(1,1),"W18")',
                 'allow(0,(1,1),"W20")',
+            ],
+        )
+
+        self.assertEqual(
+            parse_coom(
+                r"""behavior {require color = "Light \"Blue\""
+                          combinations (color)
+                          allow (("Light, Blue", "Light \"Blue\""))}"""
+            ),
+            [
+                "behavior(0)",
+                'context(0,"product")',
+                r'require(0,"color=Light \"Blue\"")',
+                r'binary("color=Light \"Blue\"","color","=","Light \"Blue\"")',
+                'path("color",0,"color")',
+                r'constant("Light \"Blue\"","str")',
+                "behavior(1)",
+                'context(1,"product")',
+                'combinations(1,0,"color")',
+                'path("color",0,"color")',
+                'allow(1,(0,0),"Light, Blue")',
+                r'allow(1,(0,0),"Light \"Blue\"")',
             ],
         )
 
