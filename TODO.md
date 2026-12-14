@@ -32,3 +32,4 @@
   occurring somewhere, e.g., in a table
 - [ ] Fix tables, treat all values as strings and link through constant/2
   predicate?
+- [ ] Fix constraint handler grounding errors for Travel Bike
