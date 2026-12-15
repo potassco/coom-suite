@@ -18,6 +18,5 @@ coom_path("wheel.size",0,"wheel").
 coom_path("wheel.size",1,"size").
 coom_allow(0,(0,0),"True").
 coom_allow(0,(1,0),"-2").
-coom_unary("-2","-","2").
 coom_allow(0,(0,1),"False").
 coom_allow(0,(1,1),"1").

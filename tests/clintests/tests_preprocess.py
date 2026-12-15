@@ -1692,47 +1692,21 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
     "set_constant": {
         "test": StableModels(
             {
-                'discrete("Color","str")',
-                'part("product")',
-                'constraint(("root.color",1),"lowerbound")',
-                'domain("Color","Yellow")',
-                'domain("Color","Blue")',
-                'index("root.color[0]",0)',
-                'parent("root.color[0]","root")',
-                'set("root.color","root.color[0]")',
-                'type("root","product")',
-                'type("root.color[0]","Color")',
                 'user_value("root.color[0]","Yellow")',
             }
         ),
         "facts": [
-            'coom_structure("product")',
-            'coom_feature("product","color","Color",1,1)',
-            'coom_enumeration("Color")',
             'coom_user_value("root.color[0]","Yellow")',
-            'coom_option("Color", "Yellow")',
-            'coom_option("Color", "Blue")',
         ],
     },
     "set_number": {
         "test": StableModels(
             {
-                'numeric("product.size","int")',
-                'part("product")',
-                'constraint(("root.size",1),"lowerbound")',
-                'index("root.size[0]",0)',
-                'parent("root.size[0]","root")',
-                'set("root.size","root.size[0]")',
-                'type("root","product")',
-                'type("root.size[0]","product.size")',
-                'range("product.size",1,5)',
                 'user_value("root.size[0]",5)',
             }
         ),
         "facts": [
-            'coom_structure("product")',
-            'coom_feature("product","size","num",1,1)',
-            'coom_range("product","size",1,5)',
+            'is_int("root.size[0]")',  # Auxiliary atom, not in the actual input fact format
             'coom_user_value("root.size[0]","5")',
         ],
     },

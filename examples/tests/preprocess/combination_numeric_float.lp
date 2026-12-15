@@ -12,6 +12,5 @@ coom_path("enabled",0,"enabled").
 coom_path("value",0,"value").
 coom_allow(0,(0,0),"True").
 coom_allow(0,(1,0),"-1.5").
-coom_unary("-1.5","-","1.5").
 coom_allow(0,(0,1),"False").
 coom_allow(0,(1,1),"1.5").

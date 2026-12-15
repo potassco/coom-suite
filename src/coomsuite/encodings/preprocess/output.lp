@@ -1,18 +1,18 @@
 %%% Output atoms
 % Attributes of the model (enumerations and numeric features in COOM)
 discrete(T,"str") :- coom_enumeration(T).
-domain(T,V)     :- coom_option(T,V).
+domain(T,V)       :- coom_option(T,V).
 
 % Enumeration attributes
 discrete(@fmt_join(T,A),DT) :- coom_attribute(T,A,DT).
-domain(@fmt_join(T,A),V)     :- coom_attribute_value(T,_,A,V), coom_attribute(T,A,_).
+domain(@fmt_join(T,A),V)    :- coom_attribute_value(T,_,A,V), coom_attribute(T,A,_).
 
 % Numeric features
 numeric(@fmt_join(Ctx,N),"int")   :- coom_feature(Ctx,N,"num",_,_), not coom_precision(Ctx,N,_). % Integers
 numeric(@fmt_join(Ctx,N),"float") :- coom_feature(Ctx,N,"num",_,_),     coom_precision(Ctx,N,_). % Floats
 
-range(@fmt_join(Ctx,N),Min,Max) :- coom_feature(Ctx,N,"num",_,_), coom_range(Ctx,N,Min,Max).
-float_precision(@fmt_join(Ctx,N),P)   :- coom_feature(Ctx,N,"num",_,_), coom_precision(Ctx,N,P). % For floats
+range(@fmt_join(Ctx,N),Min,Max)     :- coom_feature(Ctx,N,"num",_,_), coom_range(Ctx,N,Min,Max).
+float_precision(@fmt_join(Ctx,N),P) :- coom_feature(Ctx,N,"num",_,_), coom_precision(Ctx,N,P). % For floats
 
 #show discrete/2.
 #show domain/2.
@@ -66,7 +66,12 @@ unary(G,Op,F')   :- unary(_,_,G,Op,F').
 % Table constraints
 constraint((C,PX),"table") :- table(C,X), obj_path(X,PX).
 column((C,PX),CT,Col,X') :- combinations_column((C,X),CT,Col,X'), obj_path(X,PX).
-allow(C,XY,V) :- coom_allow(C,XY,V).
+
+is_int(X) :- type(X,T), discrete(T,"int").
+is_int(X) :- type(X,T), numeric(T,"int").
+
+allow(C,(Col,Row),@parse_int(V)) :- coom_allow(C,(Col,Row),V), column((C,_),_,Col,X),     is_int(X).
+allow(C,(Col,Row),           V)  :- coom_allow(C,(Col,Row),V), column((C,_),_,Col,X), not is_int(X).
 
 #show column/4.
 #show allow/3.
@@ -125,13 +130,9 @@ explanation(C,E) :- coom_explanation(C,E).
 #show explanation/2.
 
 % User input
-
-datatype(X,DT) :- type(X,T), discrete(T,DT).
-datatype(X,DT) :- type(X,T), numeric(T,DT).
-
 user_include(X) :- coom_user_include(X).
-user_value(X,           V)  :- coom_user_value(X,V), datatype(X,("str";"float")).
-user_value(X,@parse_int(V)) :- coom_user_value(X,V), datatype(X,"int").
+user_value(X,@parse_int(V)) :- coom_user_value(X,V),     is_int(X).
+user_value(X,           V)  :- coom_user_value(X,V), not is_int(X).
 
 #show user_include/1.
 #show user_value/2.
