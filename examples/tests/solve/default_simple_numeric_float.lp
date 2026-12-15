@@ -8,4 +8,4 @@ parent("root.size[0]","root").
 constraint(("root.size",1),"lowerbound").
 set("root.size","root.size[0]").
 part("product").
-default("root.size[0]","2.25").
+default("root.size[0]","_constant_2.25").

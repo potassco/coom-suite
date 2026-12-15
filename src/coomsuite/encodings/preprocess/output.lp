@@ -1,15 +1,21 @@
 %%% Output atoms
+
 % Attributes of the model (enumerations and numeric features in COOM)
-discrete(T,"str") :- coom_enumeration(T).
+% discrete(T,"str") :- coom_enumeration(T).
+discrete(T,DT) :-
+    coom_enumeration(T), declared_datatype(T,DT).
 domain(T,V)       :- coom_option(T,V).
 
 % Enumeration attributes
-discrete(@fmt_join(T,A),DT) :- coom_attribute(T,A,DT).
+% discrete(@fmt_join(T,A),DT) :- coom_attribute(T,A,DT).
+discrete(@fmt_join(T,A),DT) :-
+    coom_attribute(T,A,_), declared_datatype(@fmt_join(T,A),DT).
 domain(@fmt_join(T,A),V)    :- coom_attribute_value(T,_,A,V), coom_attribute(T,A,_).
 
 % Numeric features
-numeric(@fmt_join(Ctx,N),"int")   :- coom_feature(Ctx,N,"num",_,_), not coom_precision(Ctx,N,_). % Integers
-numeric(@fmt_join(Ctx,N),"float") :- coom_feature(Ctx,N,"num",_,_),     coom_precision(Ctx,N,_). % Floats
+numeric(@fmt_join(Ctx,N),DT) :-
+    coom_feature(Ctx,N,"num",_,_),
+    declared_datatype(@fmt_join(Ctx,N),DT).
 
 range(@fmt_join(Ctx,N),Min,Max)     :- coom_feature(Ctx,N,"num",_,_), coom_range(Ctx,N,Min,Max).
 float_precision(@fmt_join(Ctx,N),P) :- coom_feature(Ctx,N,"num",_,_), coom_precision(Ctx,N,P). % For floats
@@ -67,11 +73,8 @@ unary(G,Op,F')   :- unary(_,_,G,Op,F').
 constraint((C,PX),"table") :- table(C,X), obj_path(X,PX).
 column((C,PX),CT,Col,X') :- combinations_column((C,X),CT,Col,X'), obj_path(X,PX).
 
-is_int(X) :- type(X,T), discrete(T,"int").
-is_int(X) :- type(X,T), numeric(T,"int").
-
-allow(C,(Col,Row),@parse_int(V)) :- coom_allow(C,(Col,Row),V), column((C,_),_,Col,X),     is_int(X).
-allow(C,(Col,Row),           V)  :- coom_allow(C,(Col,Row),V), column((C,_),_,Col,X), not is_int(X).
+allow(C,(Col,Row),@parse_int(V)) :- coom_allow(C,(Col,Row),V), column_datatype(C,Col,"int").
+allow(C,(Col,Row),           V)  :- coom_allow(C,(Col,Row),V), column_datatype(C,Col,("str";"float")).
 
 #show column/4.
 #show allow/3.
@@ -111,8 +114,10 @@ constant(@num_const(C),DT) :- coom_constant(C,DT), DT = ("int";"float").
 #show constant/2.
 
 % Defaults
-default_aux(X,P,V) :- coom_default(ID,P,V), coom_context(ID,T), type_aux(X,T).
-default(X',V)      :- default_aux(X,P,V), path_to(X,P,X').
+default_aux(X,P,           V)  :- coom_default(ID,P,V), coom_context(ID,T), type_aux(X,T), path_to_datatype(T,P,"str").
+default_aux(X,P,@num_const(V)) :- coom_default(ID,P,V), coom_context(ID,T), type_aux(X,T), path_to_datatype(T,P,("int";"float")).
+
+default(X',V)  :- default_aux(X,P,V), path_to(X,P,X').
 
 #show default/2.
 
@@ -131,8 +136,7 @@ explanation(C,E) :- coom_explanation(C,E).
 
 % User input
 user_include(X) :- coom_user_include(X).
-user_value(X,@parse_int(V)) :- coom_user_value(X,V),     is_int(X).
-user_value(X,           V)  :- coom_user_value(X,V), not is_int(X).
+user_value(X,V)  :- coom_user_value(X,V).
 
 #show user_include/1.
 #show user_value/2.

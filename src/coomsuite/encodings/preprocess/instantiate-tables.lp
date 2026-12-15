@@ -18,3 +18,8 @@ combinations_column(C,CT,Col+1,X) :- combinations_column(C,CT,Col,_), combinatio
 
 combinations_suffix(CT,0,CT)     :- combinations_tuple(_,CT).
 combinations_suffix(CT,Col+1,CT'):- combinations_suffix(CT,Col,(_,CT')), CT' != ().
+
+column_datatype(C,Col,DT) :-
+    coom_context(C,Ctx),
+    coom_combinations(C,Col,P),
+    path_to_datatype(Ctx,P,DT).

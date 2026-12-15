@@ -104,7 +104,9 @@ class TestPreprocess(TestCase):
         """
         Test defaults in COOM.
         """
-        self.run_test("simple_default")
+        self.run_test("default_simple_discrete_str")
+        self.run_test("default_simple_numeric_int")
+        self.run_test("default_simple_numeric_float")
         # TODO: Add more tests
 
     def test_optimization(self) -> None:

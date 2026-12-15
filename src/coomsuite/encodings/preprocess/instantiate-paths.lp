@@ -6,6 +6,7 @@ path_start(X,P)  :- coom_unary(F,_,P),        coom_path(P,0,_), type_aux(X,Ctx),
 path_start(X,P)  :- coom_combinations(C,_,P), coom_path(P,0,_), type_aux(X,Ctx), coom_context(C,Ctx).
 path_start(X,P)  :- coom_function(Ctx,_,_,P), coom_path(P,0,_), type_aux(X,Ctx).
 path_start(X,P)  :- coom_imply(C,P,_),        coom_path(P,0,_), type_aux(X,Ctx), coom_context(C,Ctx).
+path_start(X,P)  :- coom_default(C,P,_),      coom_path(P,0,_), type_aux(X,Ctx), coom_context(C,Ctx).
 path_start(X,P)  :- coom_minimize(C,_,P),     coom_path(P,0,_), type_aux(X,Ctx), coom_context(C,Ctx).
 path_start(X,P)  :- coom_maximize(C,_,P),     coom_path(P,0,_), type_aux(X,Ctx), coom_context(C,Ctx).
 
@@ -51,3 +52,26 @@ path_to(X,F,@fmt_aggregate(T,X,P)) :- function(X,F,T,P).
 % Auxiliary paths for cardinalities
 path_to(X,N,PX) :- coom_feature(Ctx,N,_,_,_), type_aux(X,Ctx), child(X,N,X'), obj_path(X',PX).
 path_to(X,A,PX) :- coom_attribute(T,A,_),     type_aux(X,T),   child(X,A,X'), obj_path(X',PX).
+
+
+% Get datatypes of paths
+% Resolve a declared child type.
+child_type(T,N,U) :- coom_feature(T,N,U,_,_), U != "num".
+child_type(T,N,@fmt_join(T,N)) :- coom_feature(T,N,"num",_,_).
+child_type(T,N,@fmt_join(T,N)) :- coom_attribute(T,N,_).
+
+% Resolve paths relative to their context, or from the root.
+path_type_step(Ctx,P,-1,Ctx) :-
+    coom_path(P,0,N), N != "root", coom_context(_,Ctx).
+
+path_type_step(Ctx,P,0,"product") :-
+    coom_path(P,0,"root"), coom_context(_,Ctx).
+
+path_type_step(Ctx,P,I+1,U) :-
+    path_type_step(Ctx,P,I,T), coom_path(P,I+1,N), child_type(T,N,U).
+
+path_to_type(Ctx,P,T) :-
+    path_type_step(Ctx,P,I,T), not coom_path(P,I+1,_).
+
+path_to_datatype(Ctx,P,DT) :-
+    path_to_type(Ctx,P,T), declared_datatype(T,DT).

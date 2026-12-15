@@ -7,12 +7,13 @@ def convert_constant(value,number_type):
     if number_type.string == "int":
         return Number(int(number))
     elif number_type.string == "float":
-        return number
+        print(number)
+        return String(number)
 
-def convert_float(value,factor):
-    return String(str(value.number / factor.number))
+def parse_int(value):
+    return Number(int(value.string))
 
-def check_float_range(value,min,max):
+def check_range(value,min,max):
     value_float = float(value.string)
     min_int = int(min.number)
     max_int = int(max.number)

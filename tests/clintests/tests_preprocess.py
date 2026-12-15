@@ -1528,7 +1528,7 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
             }
         ),
     },
-    "simple_default": {
+    "default_simple_discrete_str": {
         "test": StableModels(
             {
                 'discrete("Color","str")',
@@ -1544,6 +1544,41 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
                 'part("product")',
                 'constant("White","str")',
                 'default("root.color[0]","White")',
+            }
+        ),
+    },
+    "default_simple_numeric_int": {
+        "test": StableModels(
+            {
+                'numeric("product.size","int")',
+                'range("product.size",1,10)',
+                'type("root","product")',
+                'type("root.size[0]","product.size")',
+                'index("root.size[0]",0)',
+                'parent("root.size[0]","root")',
+                'constraint(("root.size",1),"lowerbound")',
+                'set("root.size","root.size[0]")',
+                'part("product")',
+                'constant("_constant_5","int")',
+                'default("root.size[0]","_constant_5")',
+            }
+        ),
+    },
+    "default_simple_numeric_float": {
+        "test": StableModels(
+            {
+                'numeric("product.size","float")',
+                'range("product.size",1,10)',
+                'float_precision("product.size",2)',
+                'type("root","product")',
+                'type("root.size[0]","product.size")',
+                'index("root.size[0]",0)',
+                'parent("root.size[0]","root")',
+                'constraint(("root.size",1),"lowerbound")',
+                'set("root.size","root.size[0]")',
+                'part("product")',
+                'constant("_constant_7.23","float")',
+                'default("root.size[0]","_constant_7.23")',
             }
         ),
     },
@@ -1702,11 +1737,10 @@ TESTS_PREPROCESS: dict[str, dict[str, Any]] = {
     "set_number": {
         "test": StableModels(
             {
-                'user_value("root.size[0]",5)',
+                'user_value("root.size[0]","5")',
             }
         ),
         "facts": [
-            'is_int("root.size[0]")',  # Auxiliary atom, not in the actual input fact format
             'coom_user_value("root.size[0]","5")',
         ],
     },

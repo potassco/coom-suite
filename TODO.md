@@ -12,6 +12,8 @@
   Python efficiently?
 - [x] Constants: Better to use python inside encoding or to preprocess their
   corresponding numbers?
+- [x] Fix tables, treat all values as strings and link through constant/2
+  predicate?
 - [ ] Fix solve tests for clingo-lpx
   - [x] Numeric ranges can only be subset checked
   - [x] Test that optimization tests really work
@@ -26,10 +28,8 @@
   - [ ] Arithmetics
   - [ ] Aggregates
   - [ ] Table constraints
-  - [ ] Defaults
+  - [x] Defaults
 - [ ] Implement `min` and `max` for clingcon and clingo-lpx?
 - [ ] Check what happens with clingcon default value 0 if 0 is actually
   occurring somewhere, e.g., in a table
-- [ ] Fix tables, treat all values as strings and link through constant/2
-  predicate?
 - [ ] Fix constraint handler grounding errors for Travel Bike

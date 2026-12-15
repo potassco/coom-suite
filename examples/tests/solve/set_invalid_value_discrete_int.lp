@@ -4,6 +4,6 @@ domain("Size",10).
 type("root.size[0]","Size").
 parent("root.size[0]","root").
 index("root.size[0]",0).
-user_value("root.size[0]",11).
+user_value("root.size[0]","11").
 constraint(("root.size",1),"lowerbound").
 set("root.size","root.size[0]").

@@ -17,3 +17,13 @@ type_aux((A,(X,0)),A) :- type_aux(X,T), coom_enumeration(T), coom_attribute_valu
 child(X,N,X') :- type_aux(X',_), X' = (N,(X,_)).
 
 obj_path(X,@fmt_dotpath(X)) :- type_aux(X,_).
+
+% Derive datatypes of types
+declared_datatype(T,"str") :- coom_enumeration(T).
+declared_datatype(@fmt_join(T,A),DT) :- coom_attribute(T,A,DT).
+
+declared_datatype(@fmt_join(T,N),"int") :-
+    coom_feature(T,N,"num",_,_), not coom_precision(T,N,_).
+
+declared_datatype(@fmt_join(T,N),"float") :-
+    coom_feature(T,N,"num",_,_), coom_precision(T,N,_).

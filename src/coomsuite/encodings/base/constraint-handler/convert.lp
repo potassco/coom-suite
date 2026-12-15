@@ -18,8 +18,8 @@ convert(CID,Entry,X,val(int,V))          :- entry_aux(CID,Entry,X,V), type(X,T),
 convert(CID,Entry,X,val(float,float(V))) :- entry_aux(CID,Entry,X,V), type(X,T), numeric(T,"float").
 
 % Conver user input values
-convert_user(X,V,val(int,V))          :- type(X,T), discrete(T,"int"), user_value(X,V).
-convert_user(X,V,val(string,V))       :- type(X,T), discrete(T,"str"), user_value(X,V).
-convert_user(X,V,val(float,float(V))) :- type(X,T), discrete(T,"float"), user_value(X,V).
-convert_user(X,V,val(int,V))          :- type(X,T), numeric(T,"int"),    user_value(X,V).
-convert_user(X,V,val(float,float(V))) :- type(X,T), numeric(T,"float"),  user_value(X,V).
+convert_user(X,V,val(int,@parse_int(V))) :- type(X,T), discrete(T,"int"), user_value(X,V).
+convert_user(X,V,val(string,V))          :- type(X,T), discrete(T,"str"), user_value(X,V).
+convert_user(X,V,val(float,float(V)))    :- type(X,T), discrete(T,"float"), user_value(X,V).
+convert_user(X,V,val(int,@parse_int(V))) :- type(X,T), numeric(T,"int"),    user_value(X,V).
+convert_user(X,V,val(float,float(V)))    :- type(X,T), numeric(T,"float"),  user_value(X,V).

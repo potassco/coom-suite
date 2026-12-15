@@ -6,4 +6,4 @@ type("root.size[0]","Size").
 index("root.size[0]",0).
 parent("root.size[0]","root").
 part("product").
-default("root.size[0]","2.25").
+default("root.size[0]","_constant_2.25").
