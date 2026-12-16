@@ -12,6 +12,7 @@ variable_declare(include_ch(X),boolDomain) :- type(X,_).
 :- value(include_ch(X),val(bool,false)),    include(X).
 :- value(include_ch(X),val(bool,true)), not include(X).
 
+phase_request(float_normalize,false).
 
 % Generate exactly one value for each (numeric) integer/float attribute if it is included and has a range specified
 % TODO: Open ranges

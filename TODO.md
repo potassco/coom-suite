@@ -32,4 +32,5 @@
 - [ ] Implement `min` and `max` for clingcon and clingo-lpx?
 - [ ] Check what happens with clingcon default value 0 if 0 is actually
   occurring somewhere, e.g., in a table
-- [ ] Fix constraint handler grounding errors for Travel Bike
+- [x] Fix constraint handler grounding time out for Travel Bike (now at around
+  7 seconds)
