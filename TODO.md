@@ -48,7 +48,8 @@
   - [ ] [#113](https://github.com/potassco/coom-suite/issues/113)
     - Investigate better how empty #min aggregate should be handled
   - [x] [#114](https://github.com/potassco/coom-suite/issues/114)
-  - [ ] [#116](https://github.com/potassco/coom-suite/issues/116)
+  - [x] [#116](https://github.com/potassco/coom-suite/issues/116)
     - What should happen here? Overwrite range or should range be hard coded?
-- Re-think user value semantics: Should they be able to overwrite existing
+    - think about different default semantics
+- [ ] Re-think user value semantics: Should they be able to overwrite existing
   values, or add a "force" option?

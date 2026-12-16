@@ -4,7 +4,7 @@ default_disabled(X,E) :- default(X,E), not include(X).
 % There is a consistent user value, overwriting the default
 default_disabled(X,E) :- default(X,E), user_value(X,_), consistent(X,_).
 
-% What should happen if default is not in the correct range?
+% TODO: What should happen if default is not in the correct range?
 
 
 default_active(X,E) :- default(X,E), not default_disabled(X,E).
