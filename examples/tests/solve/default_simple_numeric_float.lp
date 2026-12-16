@@ -9,3 +9,4 @@ constraint(("root.size",1),"lowerbound").
 set("root.size","root.size[0]").
 part("product").
 default("root.size[0]","_constant_2.25").
+constant("_constant_2.25","float").

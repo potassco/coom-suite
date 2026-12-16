@@ -132,6 +132,14 @@ class TestCOOMModelParser(TestCase):
             ],
         )
         self.assertEqual(
+            parse_coom("product{num totalWeight}"),
+            [
+                'structure("product")',
+                'feature("product","totalWeight","num",1,1)',
+                'range("product","totalWeight",#inf,#sup)',
+            ],
+        )
+        self.assertEqual(
             parse_coom("product{num	-100-10 totalWeight}"),
             [
                 'structure("product")',

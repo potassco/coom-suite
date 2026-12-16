@@ -100,33 +100,33 @@ Args:
     - T: The type of the constraint (boolean, table, lowerbound)
 *%
 
-%*! binary(F,L,Op,R)
+%*! binary(E,L,Op,R)
 
 Defines a binary operation.
 
 Args:
-    - F: The identifier of the complete formula
+    - E: The identifier of the complete expression
     - L: The identifier of the left operand
     - Op: The operator
     - R: The identifier of the right operand
 *%
 
-%*! unary(F,Op,F')
+%*! unary(E,Op,E')
 
 Defines a unary operation.
 
 Args:
-    - F: The identifier of the complete formula
+    - E: The identifier of the complete expression
     - Op: The operator
-    - F': The identifier of the operand
+    - E': The identifier of the operand
 *%
 
-%*! function(F,Fun,Arg)
+%*! function(E,Fun,Arg)
 
 Defines a calculation involving a function.
 
 Args:
-    - F: The identifier of the complete formula
+    - E: The identifier of the complete expression
     - Fun: The function type
     - Arg: The argument of the function
 *%
@@ -142,10 +142,10 @@ Args:
 
 %*! constant(C,DT)
 
-Defines a typed constant used in a formula.
+Defines a typed constant used in an expression.
 
 Args:
-    - C: The constant's string representation (used as its formula identifier)
+    - C: The constant's string representation (used as its expression identifier)
     - DT: The value type (`"str"`, `"int"`, or `"float"`); Boolean constants use `"str"`
 *%
 
@@ -192,19 +192,19 @@ Args:
 
 %*! minimize(X,P)
 
-Defines a variable or formula whose value is minimized.
+Defines a variable or expression whose value is minimized.
 
 Args:
-    - X: The variable or formula to minimize
+    - X: The variable or expression to minimize
     - P: The optimization priority
 *%
 
 %*! maximize(X,P)
 
-Defines a variable or formula whose value is maximized.
+Defines a variable or expression whose value is maximized.
 
 Args:
-    - X: The variable or formula to maximize
+    - X: The variable or expression to maximize
     - P: The optimization priority
 *%
 
@@ -260,26 +260,26 @@ Args:
 
 %*! defined(X)
 
-Whether a variable or (sub)formula is defined.
+Whether a variable or (sub)expression is defined.
 
 Args:
-    - X: The variable or (sub)formula
+    - X: The variable or (sub)expression
 *%
 
 %*! undefined(X)
 
-Whether a variable or (sub)formula is undefined.
+Whether a variable or (sub)expression is undefined.
 
 Args:
-    - X: The variable or (sub)formula
+    - X: The variable or (sub)expression
 *%
 
 %*! satisfied(X)
 
-Whether a variable or (sub)formula is satisfied.
+Whether a variable or (sub)expression is satisfied.
 
 Args:
-    - X: The variable or (sub)formula
+    - X: The variable or (sub)expression
 *%
 
 %*! defined(C,ID)

@@ -3,7 +3,7 @@
 constraint(c,type).
 
 % boolean constraints
-violated(c) :- constraint(c,type), defined(F), not satisfied(F), c = (C,F), type = "boolean".
+violated(c) :- constraint(c,type), defined(E), not satisfied(E), c = (C,E), type = "boolean".
 
 % table constraints
 violated((c,ID)) :- constraint(c,type), defined(c,ID), not satisfied(c,ID), type = "table".

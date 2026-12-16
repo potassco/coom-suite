@@ -4,7 +4,7 @@
 violated((X',P)) :- constraint((P,Min),"lowerbound"), set(P,X), index(X,Min-1), not include(X), parent(X,X'), include(X').
 
 % A Boolean constraint is violated if it is defined and not satisfied
-violated((C,F)) :- constraint((C,F),"boolean"), defined(F), not satisfied(F).
+violated((C,E)) :- constraint((C,E),"boolean"), defined(E), not satisfied(E).
 
 % A table constraint is violated if is defined and not satisfied
 violated((C,ID)) :- constraint(C,"table"), defined(C,ID), not satisfied(C,ID).

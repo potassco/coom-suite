@@ -157,10 +157,15 @@ class ASPModelVisitor(ModelVisitor):
             if num.unit() is not None:
                 unit = str(num.unit().NAME())
                 self.output_asp.append(f'unit("{self.structure_name}","{feature_name}","{unit}")')
-            if num.min_ is not None or num.max_ is not None:
-                r_min = "#inf" if num.min_.getText() == "-\u221e" else num.min_.getText()  # negative infinity symbol
-                r_max = "#sup" if num.max_.getText() == "\u221e" else num.max_.getText()  # infinity symbol
-                self.output_asp.append(f'range("{self.structure_name}","{feature_name}",{r_min},{r_max})')
+
+            # r_min = "#inf"
+            # r_max = "#sup"
+            # if num.min_ is not None or num.max_ is not None:
+            r_min = (
+                "#inf" if not num.min_ or num.min_.getText() == "-\u221e" else num.min_.getText()
+            )  # negative infinity symbol
+            r_max = "#sup" if not num.max_ or num.max_.getText() == "\u221e" else num.max_.getText()  # infinity symbol
+            self.output_asp.append(f'range("{self.structure_name}","{feature_name}",{r_min},{r_max})')
 
     def visitAttribute(self, ctx: ModelParser.AttributeContext):
         # if self.parent_enum is None:

@@ -158,6 +158,16 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
         "models": ({'value("root.a[0]",1)'}, {'value("root.a[0]",2)'}),
         "numeric": True,
     },
+    "condition_path": {
+        "test_factory": StableModels,
+        "numeric": True,
+        "models": (
+            {'value("root.b[0]","True")', 'value("root.x[0]",2)'},
+            {'value("root.b[0]","False")', 'value("root.x[0]",0)'},
+            {'value("root.b[0]","False")', 'value("root.x[0]",1)'},
+            {'value("root.b[0]","False")', 'value("root.x[0]",2)'},
+        ),
+    },
     "eq_sat": {
         "test": TEST_EMPTY,
         "facts": [
@@ -568,6 +578,16 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
             'constant("4","int")',
         ],
     },
+    "optional_operand": {
+        "test_factory": StableModels,
+        "models": (
+            {'value("root.x[0]",2)'},
+            {'value("root.x[0]",2)', 'value("root.y[0]",0)'},
+            {'value("root.x[0]",1)', 'value("root.y[0]",1)'},
+            {'value("root.x[0]",2)', 'value("root.y[0]",1)'},
+        ),
+        "numeric": True,
+    },
     "precedence_sat": {
         "test": TEST_EMPTY,
         "facts": [
@@ -669,6 +689,43 @@ TESTS_SOLVE: dict[str, dict[str, Any]] = {
     "default_simple_include": {
         "test_factory": StableModels,
         "models": (set(), {'include("root.bike[0]")', 'value("root.bike[0].color[0]","White")'}),
+    },
+    "default_expressions": {
+        "test_factory": StableModels,
+        "models": (
+            {
+                'include("root.bike[0]")',
+                'value("root.a[0]",-3)',
+                'value("root.bike[0].w[0]",4)',
+                'value("root.c[0]",0)',
+                'value("root.d[0]",1)',
+            },
+            {
+                'include("root.bike[0]")',
+                'value("root.a[0]",-3)',
+                'value("root.bike[0].w[0]",4)',
+                'value("root.c[0]",1)',
+                'value("root.d[0]",2)',
+            },
+            {
+                'include("root.bike[0]")',
+                'value("root.a[0]",-3)',
+                'value("root.bike[0].w[0]",4)',
+                'value("root.c[0]",2)',
+                'value("root.d[0]",3)',
+            },
+        ),
+        "numeric": True,
+    },
+    "default_undefined": {
+        "test_factory": StableModels,
+        "models": (
+            {'value("root.x[0]",0)'},
+            {'value("root.x[0]",1)'},
+            {'include("root.bag[0]")', 'value("root.bag[0].w[0]",0)', 'value("root.x[0]",0)'},
+            {'include("root.bag[0]")', 'value("root.bag[0].w[0]",1)', 'value("root.x[0]",1)'},
+        ),
+        "numeric": True,
     },
     "minimize": {
         "test_factory": OptimalModel,

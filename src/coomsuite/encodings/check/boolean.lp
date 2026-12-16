@@ -1,23 +1,23 @@
-% Definedness of formulas
+% Definedness of expressions
 defined(X) :- value(X,_).
-defined(F) :- binary(F,XL,_,XR), defined(XL), defined(XR).
-defined(F) :- unary(F,_,F'), defined(F').
+defined(E) :- binary(E,XL,_,XR), defined(XL), defined(XR).
+defined(E) :- unary(E,_,E'), defined(E').
 
 % Satisfaction of binary comparison relations
-satisfied(F) :- binary(F,XL,"=", XR), VL =  VR, value(XL,VL), value(XR,VR).
-satisfied(F) :- binary(F,XL,"!=",XR), VL != VR, value(XL,VL), value(XR,VR).
-satisfied(F) :- binary(F,XL,">", XR), VL >  VR, value(XL,VL), value(XR,VR).
-satisfied(F) :- binary(F,XL,">=",XR), VL >= VR, value(XL,VL), value(XR,VR).
-satisfied(F) :- binary(F,XL,"<", XR), VL <  VR, value(XL,VL), value(XR,VR).
-satisfied(F) :- binary(F,XL,"<=",XR), VL <= VR, value(XL,VL), value(XR,VR).
+satisfied(E) :- binary(E,XL,"=", XR), VL =  VR, value(XL,VL), value(XR,VR).
+satisfied(E) :- binary(E,XL,"!=",XR), VL != VR, value(XL,VL), value(XR,VR).
+satisfied(E) :- binary(E,XL,">", XR), VL >  VR, value(XL,VL), value(XR,VR).
+satisfied(E) :- binary(E,XL,">=",XR), VL >= VR, value(XL,VL), value(XR,VR).
+satisfied(E) :- binary(E,XL,"<", XR), VL <  VR, value(XL,VL), value(XR,VR).
+satisfied(E) :- binary(E,XL,"<=",XR), VL <= VR, value(XL,VL), value(XR,VR).
 
 % Satisfaction of unary/binary logical relations
-satisfied(F) :- unary(F,"!",F'), not satisfied(F').
-satisfied(F) :- unary(F,"()",F'),    satisfied(F').
+satisfied(E) :- unary(E,"!",E'), not satisfied(E').
+satisfied(E) :- unary(E,"()",E'),    satisfied(E').
 
-satisfied(F) :- binary(F,XL,"||",XR), 1 <= { satisfied(XL); satisfied(XR) }.
+satisfied(E) :- binary(E,XL,"||",XR), 1 <= { satisfied(XL); satisfied(XR) }.
 
-satisfied(F) :- binary(F,XL,"&&",XR), satisfied(XL), satisfied(XR).
+satisfied(E) :- binary(E,XL,"&&",XR), satisfied(XL), satisfied(XR).
 
-% A Boolean formula is violated if it is defined and not satisfied
-violated((C,F)) :- constraint((C,F),"boolean"), defined(F), not satisfied(F).
+% A Boolean expression is violated if it is defined and not satisfied
+violated((C,E)) :- constraint((C,E),"boolean"), defined(E), not satisfied(E).

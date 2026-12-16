@@ -1,21 +1,15 @@
 %%% Output atoms
 
 % Attributes of the model (enumerations and numeric features in COOM)
-% discrete(T,"str") :- coom_enumeration(T).
-discrete(T,DT) :-
-    coom_enumeration(T), declared_datatype(T,DT).
-domain(T,V)       :- coom_option(T,V).
+discrete(T,DT) :- coom_enumeration(T), declared_datatype(T,DT).
+domain(T,V)    :- coom_option(T,V).
 
 % Enumeration attributes
-% discrete(@fmt_join(T,A),DT) :- coom_attribute(T,A,DT).
-discrete(@fmt_join(T,A),DT) :-
-    coom_attribute(T,A,_), declared_datatype(@fmt_join(T,A),DT).
+discrete(@fmt_join(T,A),DT) :- coom_attribute(T,A,_), declared_datatype(@fmt_join(T,A),DT).
 domain(@fmt_join(T,A),V)    :- coom_attribute_value(T,_,A,V), coom_attribute(T,A,_).
 
 % Numeric features
-numeric(@fmt_join(Ctx,N),DT) :-
-    coom_feature(Ctx,N,"num",_,_),
-    declared_datatype(@fmt_join(Ctx,N),DT).
+numeric(@fmt_join(Ctx,N),DT) :- coom_feature(Ctx,N,"num",_,_), declared_datatype(@fmt_join(Ctx,N),DT).
 
 range(@fmt_join(Ctx,N),Min,Max)     :- coom_feature(Ctx,N,"num",_,_), coom_range(Ctx,N,Min,Max).
 float_precision(@fmt_join(Ctx,N),P) :- coom_feature(Ctx,N,"num",_,_), coom_precision(Ctx,N,P). % For floats
@@ -41,13 +35,13 @@ parent(PX,PP)           :- obj_path(X,PX), type_aux(X,_), X=(_,(P,_)), obj_path(
 #show parent/2.
 
 %%% Constraints
-% Formulas
+% Expressions
 % Constraints at root and without conditions can be instantiated "as is"
-constraint((C,G),"boolean") :- coom_require(C,F), ground_formula((),F,G), not coom_condition(C,_,_).
+constraint((C,G),"boolean") :- coom_require(C,E), path_to((),E,G), not coom_condition(C,_,_).
 
 % Local constraints without conditions get converted into conditional requirement
 % to add an "definedness" condition on their context variable
-local_constraint(C,PX,G) :- coom_require(C,F), ground_formula(X,F,G), not coom_condition(C,_,_), X != (), obj_path(X,PX).
+local_constraint(C,PX,G) :- coom_require(C,E), path_to(X,E,G), not coom_condition(C,_,_), X != (), obj_path(X,PX).
 function(@fmt_unary(X,"count"),"count",X)    :- local_constraint(C,X,G).
 set(X,X)                                     :- local_constraint(_,X,_).
 binary(@fmt_binary(Fun,"=","_constant_1"),Fun,"=","_constant_1") :- local_constraint(_,X,_), function(Fun,"count",X).
@@ -63,7 +57,7 @@ unary(@fmt_unary(G,"()"),"()",G)                               :- conditions_bin
 binary(G,L,"&&",R)                                             :- conditions_binary(_,_,G,L,R,_).
 
 binary(G,L,Op,R) :- binary(_,_,G,L,Op,R).
-unary(G,Op,F')   :- unary(_,_,G,Op,F').
+unary(G,Op,E')   :- unary(_,_,G,Op,E').
 
 #show constraint/2.
 #show binary/4.
@@ -113,11 +107,9 @@ constant(@num_const(C),DT) :- coom_constant(C,DT), DT = ("int";"float").
 
 #show constant/2.
 
-% Defaults
-default_aux(X,P,           V)  :- coom_default(ID,P,V), coom_context(ID,T), type_aux(X,T), path_to_datatype(T,P,"str").
-default_aux(X,P,@num_const(V)) :- coom_default(ID,P,V), coom_context(ID,T), type_aux(X,T), path_to_datatype(T,P,("int";"float")).
-
-default(X',V)  :- default_aux(X,P,V), path_to(X,P,X').
+% Defaults (the default value can be any expression, e.g., a number, constant, path or arithmetic expression)
+default_aux(X,P,E) :- coom_default(ID,P,E), coom_context(ID,T), type_aux(X,T).
+default(X',G)      :- default_aux(X,P,E), path_to(X,P,X'), path_to(X,E,G).
 
 #show default/2.
 

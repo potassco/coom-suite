@@ -1,1 +1,1 @@
-&sum{X} = V' :- default(X,V), default_active(X,V), datatype(X,"int"), V' = @convert_constant(V,"int").
+&sum{X} = E :- default(X,E), default_active(X,E), defined(E), datatype(X,"int"). % definedness check?

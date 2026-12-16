@@ -92,44 +92,44 @@ Args:
     - Ctx: The context of the constraint, i.e. the type the constraint applies to
 *%
 
-%*! coom_require(C,F)
+%*! coom_require(C,E)
 
 Declares a require constraint.
 
 Args:
     - C: The constraint identifier
-    - F: The formula identifier
+    - E: The expression identifier
 *%
 
-%*! coom_condition(C,I,F)
+%*! coom_condition(C,I,E)
 
 Declares a condition of a constraint.
 
 Args:
     - C: The constraint identifier
     - I: The index of the condition
-    - F: The formula identifier of the condition
+    - E: The expression identifier of the condition
 *%
 
-%*! coom_binary(F,L,Op,R)
+%*! coom_binary(E,L,Op,R)
 
-Declares a binary formula.
+Declares a binary expression.
 
 Args:
-    - F: The formula identifier
-    - L: The identifier of the left subformula
+    - E: The expression identifier
+    - L: The identifier of the left subexpression
     - Op: The binary operator
-    - R: The identifier of the right subformula
+    - R: The identifier of the right subexpression
 *%
 
-%*! coom_unary(F,Op,F')
+%*! coom_unary(E,Op,E')
 
-Declares a unary formula.
+Declares a unary expression.
 
 Args:
-    - F: The formula identifier
+    - E: The expression identifier
     - Op: The unary operator
-    - F': The identifier of the subformula
+    - E': The identifier of the subexpression
 *%
 
 %*! coom_path(P,I,N)
@@ -144,10 +144,10 @@ Args:
 
 %*! coom_constant(C,Kind)
 
-Declares a typed constant used in a formula.
+Declares a typed constant used in an expression.
 
 Args:
-    - C: The constant's string representation (used as its formula identifier)
+    - C: The constant's string representation (used as its expression identifier)
     - Kind: The value type (`"str"`, `"int"`, or `"float"`); Boolean constants use `"str"`
 *%
 
@@ -182,44 +182,44 @@ Args:
     - P: The path expression that the function is applied to
 *%
 
-%*! coom_imply(C,P,F)
+%*! coom_imply(C,P,E)
 
 Declares an assignment constraint.
 
 Args:
     - C: The constraint identifier
     - P: The path that gets assigned the value
-    - F: The formula whose value is assigned
+    - E: The expression whose value is assigned
 *%
 
-%*! coom_minimize(C,V,P)
+%*! coom_minimize(C,V,E)
 
 Declares a minimization statement.
 
 Args:
     - C: The constraint identifier
     - V: The optimization priority
-    - P: The formula to minimize
+    - E: The expression to minimize
 *%
 
-%*! coom_maximize(C,V,P)
+%*! coom_maximize(C,V,E)
 
 Declares a maximization statement.
 
 Args:
     - C: The constraint identifier
     - V: The optimization priority
-    - P: The formula to maximize
+    - E: The expression to maximize
 *%
 
-%*! coom_default(ID,P,V)
+%*! coom_default(ID,P,E)
 
 Declares a default value.
 
 Args:
     - ID: The constraint identifier
     - P: The variable that gets assigned a default
-    - V: The default value
+    - E: The expression of the default value
 *%
 
 %*! coom_explanation(C,E)

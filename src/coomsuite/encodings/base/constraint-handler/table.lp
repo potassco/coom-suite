@@ -2,7 +2,7 @@
 undefined(C,ID) :- column(C,ID,_,X), not include(X).
 defined(C,ID)   :- column(C,ID,_,_), not undefined(C,ID).
 
-% Create formulas with variables and values or "True" for empty entries
+% Create expressions with variables and values or "True" for empty entries
 entry((C,ID),(Col,Row)) :- column(C,ID,Col,_), C=(Idx,_), allow(Idx,(_,Row),_).
 
 map_value(CID,Entry,operation(eq,(variable(X),(V,())))) :- convert(CID,Entry,X,V).                       % TODO: defined needed?

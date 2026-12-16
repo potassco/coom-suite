@@ -53,6 +53,7 @@ class TestPreprocess(TestCase):
         self.run_test("conditional_require_undef")
         self.run_test("conditional_require")
         self.run_test("multiple_conditions")
+        self.run_test("condition_path")
 
         self.run_test("require_multiple_instances")
         self.run_test("require_with_optional_part")
@@ -66,6 +67,8 @@ class TestPreprocess(TestCase):
         """
         self.run_test("imply")
         self.run_test("conditional_imply")
+        self.run_test("imply_target_path")
+        self.run_test("imply_expressions")
 
     def test_combinations_table(self) -> None:
         """
@@ -107,6 +110,8 @@ class TestPreprocess(TestCase):
         self.run_test("default_simple_discrete_str")
         self.run_test("default_simple_numeric_int")
         self.run_test("default_simple_numeric_float")
+        self.run_test("default_expressions")
+        self.run_test("default_target_path")
         # TODO: Add more tests
 
     def test_optimization(self) -> None:

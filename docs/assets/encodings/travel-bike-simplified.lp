@@ -2,18 +2,18 @@ part("product").
 part("Carrier").
 part("Frame").
 
-integer("product.totalVolume").
+numeric("product.totalVolume","int").
 range("product.totalVolume",0,200).
 
-integer("product.requestedVolume").
+numeric("product.requestedVolume","int").
 range("product.requestedVolume",200,200).
 
-discrete("Bag").
+discrete("Bag","str").
 domain("Bag","B20").
 domain("Bag","B50").
 domain("Bag","B100").
 
-discrete("Bag.volume").
+discrete("Bag.volume","int").
 domain("Bag.volume",20).
 domain("Bag.volume",50).
 domain("Bag.volume",100).
@@ -75,7 +75,7 @@ set("root.carrier[0].bag[2]","root.carrier.bag").
 function("count(root.frame.bag)","count","root.frame.bag").
 set("root.frame[0].bag[0]","root.frame.bag").
 set("root.frame[0].bag[1]","root.frame.bag").
-number("4",4).
+constant("4","int").
 
 explanation(1,"The total volume is equal to the sum of the volumes of all bags on the carrier and the frame.").
 constraint((1,"root.totalVolume[0]=sum(root.carrier.bag.volume)+sum(root.frame.bag.volume)"),"boolean").

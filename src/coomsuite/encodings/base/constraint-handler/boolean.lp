@@ -1,4 +1,4 @@
-% Build up expressions of boolean formulas
+% Build up expressions of Boolean expressions
 map_expression(X,val(string,                       X))           :- constant(X,"str").
 map_expression(X,val(int,        @convert_constant(X,"int")))    :- constant(X,"int"). % X has form "_constant_5"
 map_expression(X,val(float,float(@convert_constant(X,"float")))) :- constant(X,"float").

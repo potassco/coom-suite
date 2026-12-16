@@ -29,7 +29,7 @@ include("c") :- test(defined).
 #show .
 &show{x}.
 
-appearsIn(ID,"left",X)  :- constraint(ID,"boolean"), ID = (_,F), binary(F,X,_,_).
-appearsIn(ID,"right",R) :- constraint(ID,"boolean"), ID = (_,F), binary(F,_,_,R).
-appearsIn(ID,"right",L) :- appearsIn(ID,"right",F), binary(F,L,_,_).
-appearsIn(ID,"right",R) :- appearsIn(ID,"right",F), binary(F,_,_,R).
+appearsIn(ID,"left",X)  :- constraint(ID,"boolean"), ID = (_,E), binary(E,X,_,_).
+appearsIn(ID,"right",R) :- constraint(ID,"boolean"), ID = (_,E), binary(E,_,_,R).
+appearsIn(ID,"right",L) :- appearsIn(ID,"right",E), binary(E,L,_,_).
+appearsIn(ID,"right",R) :- appearsIn(ID,"right",E), binary(E,_,_,R).

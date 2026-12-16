@@ -41,8 +41,8 @@ Args:
 %*! path_start(X,P)
 
 Identifies objects relative to which a path expression can be evaluated.
-Derived from all possible occurrences of a path: formulas, combinations table columns,
-imply and optimization statements.
+Derived from expression contexts (including imply and default targets), combinations table columns,
+and function arguments.
 
 Args:
     - X: The internal object identifier
@@ -70,94 +70,96 @@ Special rules for paths of functions, typed constants and cardinalities.
 Args:
     - X: The starting internal object identifier
     - P: The path identifier
-    - Y: The resolved target (dotpath string, formula id, or constant identifier)
+    - Y: The resolved target (dotpath string, expression id, or constant identifier)
 *%
 
-%%% instantiate-formulas.lp
+%%% instantiate-expressions.lp
 
-%*! formula_node(F)
+%*! top_expression(C,E)
 
-Declares a formula.
+Declares an expression at the top level of a behavior.
+Derived from `coom_require`, `coom_condition`, `coom_minimize`, `coom_maximize`,
+and both sides of `coom_imply` and `coom_default`.
 
 Args:
-    - F: The formula identifier
+    - C: The constraint identifier
+    - E: The expression identifier
 *%
 
-%*! formula_context(F,Ctx)
+%*! expression_context(E,Ctx)
 
-Defines the context type of a formula.
-Derived from the top level constraint options (`coom_require`, `coom_condition`, `coom_imply`)
-and propagated through the formula tree.
+Defines the context type of an expression.
+Derived from top-level expressions and propagated through binary and unary operands.
 
 Args:
-    - F: The formula identifier
-    - Ctx: The context type (i.e. the type of object this formula is evaluated against)
+    - E: The expression identifier
+    - Ctx: The context type (i.e. the type of object this expression is evaluated against)
 *%
 
-%*! binary_ctx(X,F,L,Op,R)
+%*! binary_context(X,E,L,Op,R)
 
-Auxiliary predicate instantiating the binary formula `F` relative to every object `X` of its context type.
+Auxiliary predicate instantiating the binary expression `E` relative to every object `X` of its context type.
 
 Args:
-    - X: The internal object identifier (object against which `F` is instantiated)
-    - F: The formula identifier
-    - L: The identifier of the left subformula
+    - X: The internal object identifier (object against which `E` is instantiated)
+    - E: The expression identifier
+    - L: The identifier of the left subexpression
     - Op: The binary operation
-    - R: The identifier of the right subformula
+    - R: The identifier of the right subexpression
 *%
 
-%*! binary_lhs(X,F,XL)
+%*! binary_lhs(X,E,XL)
 
-The left subformula of `binary_ctx` resolved relative to object `X`.
+The left subexpression of `binary_context` resolved relative to object `X`.
 
 Args:
     - X: The internal object identifier
-    - F: The formula identifier
+    - E: The expression identifier
     - XL: The resolved left subexpression
 *%
 
-%*! binary_rhs(X,F,XR)
+%*! binary_rhs(X,E,XR)
 
-The right subformula of `binary_ctx` resolved relative to object `X`.
+The right subexpression of `binary_context` resolved relative to object `X`.
 
 Args:
     - X: The internal object identifier
-    - F: The formula identifier
+    - E: The expression identifier
     - XR: The resolved right subexpression
 *%
 
-%*! unary_ctx(X,F,Op,F')
+%*! unary_context(X,E,Op,E')
 
-Auxiliary predicate instantiating the unary formula `F` relative to every object `X` of its context type.
+Auxiliary predicate instantiating the unary expression `E` relative to every object `X` of its context type.
 
 Args:
-    - X: The internal object identifier (object against which `F` is instantiated)
-    - F: The formula identifier
+    - X: The internal object identifier (object against which `E` is instantiated)
+    - E: The expression identifier
     - Op: The unary operation
-    - F': The identifier of the subformula
+    - E': The identifier of the subexpression
 *%
 
-%*! binary(X,F,S,XL,Op,XR)
+%*! binary(X,E,S,XL,Op,XR)
 
 Defines a binary expression (internal representation).
 
 Args:
-    - X: The internal object identifier (object against which `F` is instantiated)
-    - F: The formula identifier
-    - S: The ground formula identifier (string)
+    - X: The internal object identifier (object against which `E` is instantiated)
+    - E: The expression identifier
+    - S: The ground expression identifier (string)
     - XL: The resolved left subexpression
     - Op: The binary operation
     - XR: The resolved right subexpression
 *%
 
-%*! unary(X,F,S,Op,X')
+%*! unary(X,E,S,Op,X')
 
 Defines a unary expression (internal representation).
 
 Args:
-    - X: The internal object identifier (object against which `F` is instantiated)
-    - F: The formula identifier
-    - S: The ground formula identifier (string)
+    - X: The internal object identifier (object against which `E` is instantiated)
+    - E: The expression identifier
+    - S: The ground expression identifier (string)
     - Op: The unary operation
     - X': The resolved subexpression
 *%
@@ -168,21 +170,21 @@ Defines a function expression (internal representation).
 
 Args:
     - X: The internal object identifier (object against which `F` is instantiated)
-    - F: The formula identifier
+    - F: The function identifier
     - T: The function type
     - P: The path representing the argument of the function
 *%
 
-%*! ground_formula(X,F,G)
+%*! ground_expression(X,E,G)
 
-States that formula `F` instantiated for object `X` produces ground formula `G`.
-The ground formula is represented by a string produced by the respective output function.
+States that expression `E` instantiated for object `X` produces ground expression `G`.
+The ground expression is represented by a string produced by the respective output function.
 Projections of `binary` (arity 6) and `unary` (arity 5).
 
 Args:
     - X: The internal object identifier
-    - F: The source formula identifier
-    - G: The ground formula identifier (string)
+    - E: The source expression identifier
+    - G: The ground expression identifier (string)
 *%
 
 %%% instantiate-tables.lp
@@ -250,7 +252,7 @@ Args:
     - C: The constraint identifier
     - X: The internal object identifier
     - I: The current condition index
-    - T: The tuple of conditions (ground formulas)
+    - T: The tuple of conditions (ground expressions)
 *%
 
 %*! conditions_aux(C,X,T)
@@ -260,20 +262,20 @@ Projection of `conditions_aux` of arity 4 for complete conjunctions of condition
 Args:
     - C: The constraint identifier
     - X: The internal object identifier
-    - T: The tuple of conditions (ground formulas)
+    - T: The tuple of conditions (ground expressions)
 *%
 
-%*! conditions_binary(C,X,F,L,R,T)
+%*! conditions_binary(C,X,E,L,R,T)
 
 Combines the tuple of conditions of `conditions_aux` (arity 3) into a conjunction.
 
 Args:
     - C: The constraint identifier
     - X: The internal object identifier
-    - F: The conjunction (in output format)
-    - L: The left formula of the conjunction (internal format)
-    - R: The right formula of the conjunction (internal format)
-    - T: The remaining tuple of conditions to add to the conjunction `F`
+    - E: The conjunction (in output format)
+    - L: The left expression of the conjunction (internal format)
+    - R: The right expression of the conjunction (internal format)
+    - T: The remaining tuple of conditions to add to the conjunction `E`
 *%
 
 %*! conditions(C,X,G)
@@ -283,19 +285,19 @@ Represents the conjunction of all conditions for a constraint `C` instantiated r
 Args:
     - C: The constraint identifier
     - X: The internal object identifier
-    - G: The ground formula identifier for the combined condition
+    - G: The ground expression identifier for the combined condition
 *%
 
-%*! conditional_requirement_aux(C,X,G,F')
+%*! conditional_requirement_aux(C,X,G,E')
 
 Auxiliary predicate pairing the instantiated conditions of constraint `C` relative to object `X`
-with the (not yet instantiated) required formula.
+with the (not yet instantiated) required expression.
 
 Args:
     - C: The constraint identifier
     - X: The internal object identifier
-    - G: The ground formula for the condition
-    - F': The formula identifier of the requirement
+    - G: The ground expression for the condition
+    - E': The expression identifier of the requirement
 *%
 
 %*! conditional_requirement(C,G,G')
@@ -306,11 +308,11 @@ Derived from conditional `require` statements, conditional `imply` statements
 
 Args:
     - C: The constraint identifier
-    - G: The ground formula for the condition
-    - G': The ground formula for the requirement
+    - G: The ground expression for the condition
+    - G': The ground expression for the requirement
 *%
 
-%*! imply_aux(C,X,P,F)
+%*! imply_aux(C,X,P,E)
 
 Auxiliary predicate instantiating imply statement `C` relative to every object `X` of its context type.
 
@@ -318,7 +320,7 @@ Args:
     - C: The constraint identifier
     - X: The internal object identifier
     - P: The path of the variable that gets assigned the value
-    - F: The formula whose value is assigned
+    - E: The expression whose value is assigned
 *%
 
 %*! imply(C,X,X',G)
@@ -330,7 +332,7 @@ Args:
     - C: The constraint identifier
     - X: The internal object identifier
     - X': The resolved target of the implied variable (dotpath string)
-    - G: The ground formula or aggregate identifier for the implied value
+    - G: The ground expression or aggregate identifier for the implied value
 *%
 
 %*! attribute_constraint(C)
@@ -401,17 +403,17 @@ i.e. it is only enforced if the object is included in the configuration.
 Args:
     - C: The constraint identifier
     - PX: The dot path of the object (output format)
-    - G: The ground formula of the requirement
+    - G: The ground expression of the requirement
 *%
 
-%*! default_aux(X,P,V)
+%*! default_aux(X,P,E)
 
 Auxiliary predicate instantiating a default statement relative to every object `X` of its context type.
 
 Args:
     - X: The internal object identifier
     - P: The path of the variable that gets assigned a default
-    - V: The default value
+    - E: The default expression
 *%
 
 %*! minimize_aux(X,P,V)
@@ -420,7 +422,7 @@ Auxiliary predicate instantiating a minimization statement relative to every obj
 
 Args:
     - X: The internal object identifier
-    - P: The formula to minimize
+    - P: The expression to minimize
     - V: The optimization priority
 *%
 
@@ -430,6 +432,6 @@ Auxiliary predicate instantiating a maximization statement relative to every obj
 
 Args:
     - X: The internal object identifier
-    - P: The formula to maximize
+    - P: The expression to maximize
     - V: The optimization priority
 *%

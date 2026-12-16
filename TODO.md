@@ -34,3 +34,21 @@
   occurring somewhere, e.g., in a table
 - [x] Fix constraint handler grounding time out for Travel Bike (now at around
   7 seconds)
+- [ ] rename `function/4` to aggregate and move all other kinds of functions
+  (e.g., `tan`) into `unary/3`?
+- [ ] fix defaults for constraint handler
+- [ ] Instance check (for checking if solver supports all features used)
+- [ ] fix value/2 output conversion for clingo-lpx and --strict (e.g., 5+e)
+- [ ] Resolve issues
+  - [ ] [#110](https://github.com/potassco/coom-suite/issues/110)
+  - [x] [#111](https://github.com/potassco/coom-suite/issues/111)
+  - [x] [#112](https://github.com/potassco/coom-suite/issues/112)
+    - included a test
+    - check for constraint handler
+  - [ ] [#113](https://github.com/potassco/coom-suite/issues/113)
+    - Investigate better how empty #min aggregate should be handled
+  - [x] [#114](https://github.com/potassco/coom-suite/issues/114)
+  - [ ] [#116](https://github.com/potassco/coom-suite/issues/116)
+    - What should happen here? Overwrite range or should range be hard coded?
+- Re-think user value semantics: Should they be able to overwrite existing
+  values, or add a "force" option?

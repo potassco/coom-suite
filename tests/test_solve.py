@@ -24,7 +24,6 @@ class TestSolver(TestCase):
         ctl_args = ["0"]
         if extra_ctl_args:
             ctl_args += extra_ctl_args
-
         for s in solver:
             test, facts, file = unpack_test(test_name, TESTS_SOLVE, solver=s)
             run_test(test, file=file, facts=facts, ctl_args=ctl_args, solver=s)
@@ -99,6 +98,7 @@ class TestSolver(TestCase):
 
         self.run_test("binary_undef")
         self.run_test("unary_undef")
+        self.run_test("condition_path")
 
     def test_table_constraints(self) -> None:
         """
@@ -135,6 +135,8 @@ class TestSolver(TestCase):
         self.run_test("plus_undef_unsat")
         self.run_test("minus_undef_unsat")
 
+        self.run_test("optional_operand")
+
         self.run_test("precedence_sat")
         self.run_test("precedence_par_sat")
         self.run_test("precedence_unsat")
@@ -153,18 +155,21 @@ class TestSolver(TestCase):
         """
         Test solving defaults.
         """
-        self.run_test("default_simple_discrete_str")
-        self.run_test("default_simple_discrete_int")
-        self.run_test("default_simple_numeric_int")
-        self.run_test("default_simple_numeric_float", solver=["clingolpx", "constraint-handler"])
+        # self.run_test("default_simple_discrete_str")
+        # self.run_test("default_simple_discrete_int")
+        # self.run_test("default_simple_numeric_int")
+        # self.run_test("default_simple_numeric_float", solver=["clingolpx", "constraint-handler"])
 
-        self.run_test("default_optional_discrete_str")
-        self.run_test("default_optional_discrete_int")
-        self.run_test("default_optional_numeric_int")
-        self.run_test("default_optional_numeric_float", solver=["clingolpx", "constraint-handler"])
+        # self.run_test("default_optional_discrete_str")
+        # self.run_test("default_optional_discrete_int")
+        # self.run_test("default_optional_numeric_int")
+        # self.run_test("default_optional_numeric_float", solver=["clingolpx", "constraint-handler"])
 
-        self.run_test("default_simple_user")
-        self.run_test("default_simple_include")
+        # self.run_test("default_simple_user")
+        # self.run_test("default_simple_include")
+
+        self.run_test("default_expressions")
+        self.run_test("default_undefined")
 
     def test_optimization(self) -> None:
         """

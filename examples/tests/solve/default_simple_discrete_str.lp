@@ -8,3 +8,4 @@ constraint(("root.color",1),"lowerbound").
 set("root.color","root.color[0]").
 part("product").
 default("root.color[0]","White").
+constant("White","str").

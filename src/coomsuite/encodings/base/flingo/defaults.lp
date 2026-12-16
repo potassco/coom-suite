@@ -1,1 +1,1 @@
-&sum{X} = V' :- default(X,V), default_active(X,V), datatype(X,"int"), V' = @convert_constant(V,"int").
+&sus{E} =: X :- default(X,E), default_active(X,E), datatype(X,"int").

@@ -6,3 +6,4 @@ index("root.color[0]",0).
 parent("root.color[0]","root").
 part("product").
 default("root.color[0]","White").
+constant("White","str").

@@ -7,3 +7,4 @@ index("root.size[0]",0).
 parent("root.size[0]","root").
 part("product").
 default("root.size[0]","_constant_2.25").
+constant("_constant_2.25","float").

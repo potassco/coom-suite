@@ -48,7 +48,7 @@ inc_set(P) :- table_column(_,P), possible_inc_set(P).
 % incremental(T,N,Arg) : expression of type T with name N and arguments Args is incremental
 % incremental expressions are defined recursively
 % - base case: functions over incremental sets are incremental
-incremental("function",  X,(X,F,P))            :- function(X,F,P),              inc_set(P).
+incremental("function",  X,(X,E,P))            :- function(X,E,P),              inc_set(P).
 % - base case: table constraints over incremental sets are incremental
 incremental("constraint",X,((ID,X),"table"))   :- table_column((ID,X),P),       inc_set(P).
 % - recursive: if a sub-expression of X is incremental, then X is also incremental

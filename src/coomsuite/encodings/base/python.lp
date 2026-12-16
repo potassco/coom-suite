@@ -7,7 +7,6 @@ def convert_constant(value,number_type):
     if number_type.string == "int":
         return Number(int(number))
     elif number_type.string == "float":
-        print(number)
         return String(number)
 
 def parse_int(value):
